@@ -84,6 +84,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(
     title="tradeAI Observability API (Read-Only)",
     version="0.1.0",
+    root_path=settings.root_path,
     description=(
         "Локальный read-only API наблюдаемости для исследовательского спотового AI-трейдера OKX. "
         "Размещение, изменение и отмена ордеров в этом сервисе намеренно отсутствуют."

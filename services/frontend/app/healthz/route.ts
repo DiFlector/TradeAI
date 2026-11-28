@@ -5,5 +5,6 @@ export async function GET() {
     status: "ok",
     service: "frontend",
     read_only_ui: true,
+    base_path: "/diflector/tradeai",
   })
 }

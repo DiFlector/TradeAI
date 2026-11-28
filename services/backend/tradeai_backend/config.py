@@ -12,7 +12,8 @@ class Settings(BaseSettings):
     freqtrade_api_url: str = "http://freqtrade:8080"
     freqtrade_api_username: str = ""
     freqtrade_api_password: str = ""
-    cors_origins: str = "http://127.0.0.1:3000,http://localhost:3000"
+    root_path: str = ""
+    cors_origins: str = "http://127.0.0.1:3000,http://localhost:3000,https://necrolich.ru"
 
 
 settings = Settings()
