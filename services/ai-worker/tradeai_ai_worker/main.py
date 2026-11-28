@@ -6,6 +6,7 @@ import logging
 import os
 import signal
 import time
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,12 +34,43 @@ def get_engine() -> Engine:
     return create_engine(db_url, pool_pre_ping=True)
 
 
+def _check_freqtrade_ping() -> str:
+    url = os.getenv("FREQTRADE_PING_URL", "http://freqtrade:8080/api/v1/ping")
+    try:
+        with urllib.request.urlopen(url, timeout=2.0) as resp:
+            return "healthy" if resp.status == 200 else f"http_{resp.status}"
+    except Exception:
+        return "offline"
+
+
+def _scan_ohlcv_datasets() -> list[dict[str, object]]:
+    data_dir = Path(os.getenv("DATA_DIR", "/data"))
+    if not data_dir.exists():
+        return []
+    found: list[dict[str, object]] = []
+    for f in sorted(data_dir.rglob("*.feather")):
+        stat = f.stat()
+        found.append(
+            {
+                "file": f.name,
+                "size_bytes": stat.st_size,
+                "mtime_utc": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+            }
+        )
+    return found
+
+
 def write_heartbeat(engine: Engine, mode: str, interval: int) -> None:
     now = datetime.now(timezone.utc)
+    ft_status = _check_freqtrade_ping()
+    datasets = _scan_ohlcv_datasets()
     details = {
         "heartbeat_interval_secs": interval,
         "artifacts_dir": os.getenv("ARTIFACTS_DIR", "/artifacts"),
         "role": "research_and_data_quality_only",
+        "freqtrade_ping": ft_status,
+        "datasets_count": len(datasets),
+        "datasets": datasets[:5],
     }
     with engine.begin() as conn:
         conn.execute(
