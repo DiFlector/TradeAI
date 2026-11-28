@@ -10,6 +10,16 @@
   "max_open_trades": 1,
   "timeframe": "15m",
   "fee": 0.001,
+  "entry_pricing": {
+    "price_side": "same",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "same",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
   "exchange": {
     "name": "okx",
     "key": "",
@@ -25,6 +35,14 @@
       "method": "StaticPairList"
     }
   ],
+  "api_server": {
+    "enabled": false,
+    "listen_ip_address": "127.0.0.1",
+    "listen_port": 8080,
+    "username": "research",
+    "password": "research_disabled",
+    "jwt_secret_key": "research_disabled_jwt_secret_key_32_chars"
+  },
   "freqai": {
     "enabled": false,
     "purge_old_models": 2,

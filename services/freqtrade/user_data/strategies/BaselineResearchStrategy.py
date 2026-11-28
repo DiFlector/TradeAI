@@ -18,7 +18,7 @@ class BaselineResearchStrategy(IStrategy):
     can_short: bool = False
     timeframe: str = "15m"
     process_only_new_candles: bool = True
-    startup_candle_count: int = 30
+    startup_candle_count: int = 100
 
     minimal_roi: dict[str, float] = {
         "0": 0.02,
