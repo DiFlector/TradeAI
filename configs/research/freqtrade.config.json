@@ -9,6 +9,7 @@
   "tradable_balance_ratio": 0.99,
   "max_open_trades": 1,
   "timeframe": "15m",
+  "fee": 0.001,
   "exchange": {
     "name": "okx",
     "key": "",

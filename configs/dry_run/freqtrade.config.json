@@ -9,6 +9,7 @@
   "tradable_balance_ratio": 0.99,
   "max_open_trades": 1,
   "timeframe": "15m",
+  "fee": 0.001,
   "fiat_display_currency": "USD",
   "cancel_open_orders_on_exit": false,
   "unfilledtimeout": {
