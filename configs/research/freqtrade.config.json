@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "bot_name": "tradeai-research",
+  "trading_mode": "spot",
+  "dry_run": true,
+  "dry_run_wallet": 1000,
+  "stake_currency": "USDT",
+  "stake_amount": 100,
+  "tradable_balance_ratio": 0.99,
+  "max_open_trades": 1,
+  "timeframe": "15m",
+  "exchange": {
+    "name": "okx",
+    "key": "",
+    "secret": "",
+    "password": "",
+    "pair_whitelist": [
+      "BTC/USDT"
+    ],
+    "pair_blacklist": []
+  },
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ],
+  "freqai": {
+    "enabled": false,
+    "purge_old_models": 2,
+    "train_period_days": 90,
+    "backtest_period_days": 14,
+    "identifier": "tradeai-research-baseline",
+    "feature_parameters": {
+      "include_timeframes": ["15m"],
+      "include_corr_pairlist": [],
+      "label_period_candles": 4,
+      "include_shifted_candles": 2,
+      "DI_threshold": 1.0,
+      "weight_factor": 0.9,
+      "principal_component_analysis": false,
+      "use_SVM_to_remove_outliers": false,
+      "indicator_periods_candles": [10, 20]
+    },
+    "data_split_parameters": {
+      "test_size": 0.25,
+      "shuffle": false
+    },
+    "model_training_parameters": {
+      "random_seed": 42
+    }
+  },
+  "force_entry_enable": false
+}

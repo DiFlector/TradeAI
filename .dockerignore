@@ -1,0 +1,9 @@
+.git
+.env
+.codebase-memory
+.pytest_cache
+__pycache__
+**/__pycache__
+services/frontend/node_modules
+services/frontend/.next
+artifacts

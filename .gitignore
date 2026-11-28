@@ -1,0 +1,50 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+services/frontend/.next/
+services/frontend/out/
+*.tsbuildinfo
+
+# Runtime data, logs, DBs, generated artifacts
+*.sqlite
+*.sqlite3
+*.db
+*.log
+user_data/data/
+user_data/backtest_results/
+user_data/hyperopt_results/
+user_data/logs/
+user_data/models/
+user_data/plot/
+services/freqtrade/user_data/data/
+services/freqtrade/user_data/backtest_results/
+services/freqtrade/user_data/hyperopt_results/
+services/freqtrade/user_data/logs/
+services/freqtrade/user_data/models/
+services/freqtrade/user_data/plot/
+artifacts/
+
+# IDE & OS
+.DS_Store
+.vscode/
+.idea/
+.codebase-memory/

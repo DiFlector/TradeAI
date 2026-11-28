@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradeai-ai-worker"
+version = "0.1.0"
+description = "Микросервис контроля качества данных, исследований и ML-экспериментов tradeAI"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0,<3.0",
+    "pandas>=2.2,<3.0",
+    "psycopg[binary]>=3.2,<4.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.3,<3.0",
+    "sqlalchemy>=2.0,<3.0",
+    "tradeai-shared>=0.1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tradeai_ai_worker*"]
