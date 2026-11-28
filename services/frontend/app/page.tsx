@@ -41,28 +41,28 @@ export default async function HomePage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1.5 border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-600 dark:text-emerald-400">
             <ShieldCheck className="size-3.5" />
             {system?.dry_run ? "DRY-RUN" : "НЕ ПОДТВЕРЖДЁН"}
           </span>
-          <span className="inline-flex items-center rounded-full border bg-muted px-3 py-1 uppercase">
+          <span className="inline-flex items-center border bg-muted px-3 py-1 uppercase">
             {system?.trading_mode ?? "spot"} ONLY
           </span>
-          <span className="inline-flex items-center rounded-full border bg-muted px-3 py-1">
+          <span className="inline-flex items-center border bg-muted px-3 py-1">
             READ-ONLY UI
           </span>
         </div>
       </header>
 
       {!system ? (
-        <section className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm">
+        <section className="border border-destructive/30 bg-destructive/5 p-5 text-sm">
           Не удалось подключиться к <code>backend</code> API. Проверьте статус контейнеров{" "}
           <code>docker compose ps</code>.
         </section>
       ) : (
         <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border bg-card p-4">
+            <div className="border bg-card p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Окружение</span>
                 <Activity className="size-4" />
@@ -73,7 +73,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-xl border bg-card p-4">
+            <div className="border bg-card p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Whitelist пар</span>
                 <Database className="size-4" />
@@ -86,7 +86,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-xl border bg-card p-4">
+            <div className="border bg-card p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Kill Switch</span>
                 <ShieldAlert className="size-4" />
@@ -99,7 +99,7 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="rounded-xl border bg-card p-4">
+            <div className="border bg-card p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Эксперименты</span>
                 <FlaskConical className="size-4" />
@@ -117,14 +117,14 @@ export default async function HomePage() {
               {system.services.map((svc) => (
                 <div
                   key={svc.service_name}
-                  className="flex flex-col justify-between gap-2 rounded-xl border bg-card p-4"
+                  className="flex flex-col justify-between gap-2 border bg-card p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-sm font-medium">
                       {svc.service_name}
                     </span>
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-xs font-medium ${statusBadgeClass(svc.status)}`}
+                      className={`border px-2 py-0.5 text-xs font-medium ${statusBadgeClass(svc.status)}`}
                     >
                       {svc.status}
                     </span>
@@ -139,7 +139,7 @@ export default async function HomePage() {
 
           <section className="space-y-3">
             <h2 className="text-base font-semibold">Журнал риск-контура</h2>
-            <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="overflow-hidden border bg-card">
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                   <tr>
