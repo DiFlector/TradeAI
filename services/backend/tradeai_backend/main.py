@@ -12,6 +12,7 @@ from sqlalchemy.engine import Connection
 
 from tradeai_backend.auth import (
     SESSION_COOKIE_NAME,
+    SESSION_REMEMBER_TTL_SECONDS,
     SESSION_TTL_SECONDS,
     create_session_token,
     verify_password,
@@ -160,11 +161,16 @@ def login(payload: LoginRequest, response: Response) -> AuthStatusResponse:
             detail="Неверный логин или пароль.",
         )
 
-    token = create_session_token(settings.auth_username, settings.auth_session_secret)
+    ttl = SESSION_REMEMBER_TTL_SECONDS if payload.remember_me else SESSION_TTL_SECONDS
+    token = create_session_token(
+        settings.auth_username,
+        settings.auth_session_secret,
+        ttl_seconds=ttl,
+    )
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=token,
-        max_age=SESSION_TTL_SECONDS,
+        max_age=ttl if payload.remember_me else None,
         httponly=True,
         samesite="lax",
         path="/",

@@ -50,3 +50,32 @@ def test_settings_patch_requires_authentication() -> None:
     client = TestClient(app)
     resp = client.patch("/api/v1/settings", json={"kill_switch_active": True})
     assert resp.status_code == 401
+
+
+def test_login_remember_me_sets_persistent_cookie(monkeypatch) -> None:
+    from tradeai_backend import config as cfg_module
+
+    pw_hash = hash_password("Secret!123")
+    monkeypatch.setattr(cfg_module.settings, "auth_username", "diflector")
+    monkeypatch.setattr(cfg_module.settings, "auth_password_hash", pw_hash)
+    monkeypatch.setattr(cfg_module.settings, "auth_session_secret", "unit_test_secret_32_bytes_minimum")
+
+    client = TestClient(app)
+
+    r_persist = client.post(
+        "/api/v1/auth/login",
+        json={"username": "diflector", "password": "Secret!123", "remember_me": True},
+    )
+    assert r_persist.status_code == 200
+    cookie_hdr = r_persist.headers.get("set-cookie", "")
+    assert "Max-Age=2592000" in cookie_hdr
+    assert "HttpOnly" in cookie_hdr
+
+    r_session = client.post(
+        "/api/v1/auth/login",
+        json={"username": "diflector", "password": "Secret!123", "remember_me": False},
+    )
+    assert r_session.status_code == 200
+    session_hdr = r_session.headers.get("set-cookie", "")
+    assert "Max-Age=" not in session_hdr
+    assert "HttpOnly" in session_hdr

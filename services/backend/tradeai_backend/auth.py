@@ -6,6 +6,7 @@ import time
 
 SESSION_COOKIE_NAME = "tradeai_session"
 SESSION_TTL_SECONDS = 24 * 60 * 60
+SESSION_REMEMBER_TTL_SECONDS = 30 * 24 * 60 * 60
 
 
 def hash_password(password: str, *, salt: str | None = None) -> str:

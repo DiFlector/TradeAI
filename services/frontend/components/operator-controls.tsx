@@ -19,6 +19,7 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
   const [showForm, setShowForm] = useState(false)
   const [username, setUsername] = useState("diflector")
   const [password, setPassword] = useState("")
+  const [rememberMe, setRememberMe] = useState(true)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -30,7 +31,7 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
       const res = await fetch(`${BASE_PATH}/session/login`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password, remember_me: rememberMe }),
       })
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { detail?: string }
@@ -138,6 +139,16 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
               className="w-full border bg-background px-2.5 py-1.5 text-xs outline-none focus:border-ring"
             />
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="size-3.5 accent-primary"
+            />
+            <span>Запомнить меня на 30 дней</span>
+          </label>
 
           {error && (
             <p className="border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-xs text-destructive">
