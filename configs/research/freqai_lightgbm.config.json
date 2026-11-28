@@ -1,0 +1,78 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "bot_name": "tradeai-research-freqai",
+  "trading_mode": "spot",
+  "dry_run": true,
+  "dry_run_wallet": 1000,
+  "stake_currency": "USDT",
+  "stake_amount": 100,
+  "tradable_balance_ratio": 0.99,
+  "max_open_trades": 1,
+  "timeframe": "15m",
+  "fee": 0.001,
+  "entry_pricing": {
+    "price_side": "same",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "same",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exchange": {
+    "name": "okx",
+    "key": "",
+    "secret": "",
+    "password": "",
+    "pair_whitelist": [
+      "BTC/USDT"
+    ],
+    "pair_blacklist": []
+  },
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ],
+  "api_server": {
+    "enabled": false,
+    "listen_ip_address": "127.0.0.1",
+    "listen_port": 8080,
+    "username": "research",
+    "password": "research_disabled",
+    "jwt_secret_key": "research_disabled_jwt_secret_key_32_chars"
+  },
+  "freqai": {
+    "enabled": true,
+    "purge_old_models": 2,
+    "train_period_days": 60,
+    "backtest_period_days": 14,
+    "live_retrain_hours": 24,
+    "expiration_hours": 48,
+    "identifier": "tradeai-lightgbm-stage3",
+    "feature_parameters": {
+      "include_timeframes": ["15m"],
+      "include_corr_pairlist": [],
+      "label_period_candles": 4,
+      "include_shifted_candles": 2,
+      "DI_threshold": 1.5,
+      "weight_factor": 0.9,
+      "principal_component_analysis": false,
+      "use_SVM_to_remove_outliers": false,
+      "indicator_periods_candles": [10, 20]
+    },
+    "data_split_parameters": {
+      "test_size": 0.2,
+      "shuffle": false
+    },
+    "model_training_parameters": {
+      "n_estimators": 200,
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "random_state": 42,
+      "verbosity": -1
+    }
+  },
+  "force_entry_enable": false
+}
