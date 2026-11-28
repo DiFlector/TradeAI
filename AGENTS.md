@@ -57,3 +57,84 @@
 
 - При разработке сначала используй подключённый `codebase_memory` MCP для навигации по символам и связям: `search_graph`, `trace_path`, `get_code_snippet`, `get_architecture`. Для точных строк, конфигураций и проверки полноты дополняй его `rg` и чтением файлов.
 - После существенных изменений учитывай обнаруженные связи и затронутые участки; выводы графа подтверждай исходным кодом. Если индекс неполный или устарел, обнови его через `index_repository` и укажи ограничения покрытия.
+
+## Текущая реализация, запуск и эксплуатация
+
+### Архитектура микросервисов (`docker-compose.yml`)
+
+Все сервисы работают в изолированной bridge-сети `tradeai_net` (под управлением `docker-compose.yml` и `Makefile`):
+
+- **`postgres`** (`postgres:16-alpine`): единая БД без публикации портов наружу. Инициализация в `infra/postgres/init/` создаёт схемы `freqtrade` и `app` с раздельными ролями:
+  - `freqtrade_user` — RW только на схему `freqtrade`;
+  - `backend_user` — строго **RO** на `freqtrade`, RW на `app`;
+  - `ai_worker_user` — строго **RO** на `freqtrade`, RW на `app`.
+  - Таблицы схемы `app`: `service_heartbeats`, `data_quality_reports`, `experiments`, `risk_events`, `runtime_settings`.
+- **`freqtrade`** (`services/freqtrade`, профиль `dry-run`): образ на базе `freqtradeorg/freqtrade:stable_freqai` (`freqtrade 2026.10`, `CCXT 4.5.90`) + `psycopg[binary]` + `tradeai_shared`. Единственный исполнитель стратегий и ордеров, без публикации портов наружу. Перед запуском `entrypoint.sh` обязательно вызывает `python -m tradeai_shared.config_guard` и блокирует старт при `dry_run != true`, `trading_mode != spot`, марже/фьючерсах или наличии API-ключей OKX. Стратегия-заготовка: `services/freqtrade/user_data/strategies/BaselineResearchStrategy.py`.
+- **`ai-worker`** (`services/ai-worker`): отдельный Python 3.12 контейнер без торговых прав. Пишет heartbeat в `app.service_heartbeats` и содержит модуль проверки качества OHLCV `tradeai_ai_worker/data_quality.py` (UTC, дубликаты, пропуски, валидность цен/объёма, SHA-256).
+- **`backend`** (`services/backend`): Python 3.12 + FastAPI (`tradeai_backend/main.py`) на порту `8100` (`127.0.0.1:8100` и LAN `192.168.1.92:8100`). Не содержит маршрутов размещения/отмены ордеров или включения live. Предоставляет:
+  - `GET /healthz`, `GET /api/v1/system/status`, `GET /api/v1/trades`, `GET /api/v1/data-quality`, `GET /api/v1/experiments`, `GET /api/v1/risk/status`, `GET /api/v1/settings`;
+  - авторизацию оператора (`POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`) и защищённое изменение настроек `dry-run` контура (`PATCH /api/v1/settings`, требует валидную сессию, пишет аудит в `app.risk_events`).
+- **`frontend`** (`services/frontend`): Next.js 16 + `shadcn/ui` (пресет `buFywKm`, стиль `base-lyra` — **строго без скруглений углов**, без `rounded-xl`/`rounded-full`), `basePath: "/diflector/tradeai"`, порт `3000` (`127.0.0.1:3000` и LAN `192.168.1.92:3000`). Запущен с hot-reload (`pnpm dev`, `WATCHPACK_POLLING=true`). Healthcheck: `/diflector/tradeai/healthz`. Внутренние прокси-роуты сессии: `/diflector/tradeai/session/{login,logout,settings}`.
+- **`services/shared`**: общий пакет `tradeai_shared` (`config_guard.py` для валидации объединённой конфигурации с учётом `FREQTRADE__*` env и маскирования секретов `redact_config`, плюс Pydantic-контракты `schemas.py`).
+
+### Конфигурация и секреты
+
+- Раздельные окружения: `configs/dry_run/freqtrade.config.json`, `configs/research/freqtrade.config.json`, заглушки `configs/demo/README.md` и `configs/live/README.md`.
+- Локальный `.env` (игнорируется Git; шаблон — `.env.example`) содержит пароли БД, внутренние учётные данные API Freqtrade и параметры авторизации оператора:
+  - `AUTH_USERNAME` (по умолчанию `diflector`);
+  - `AUTH_PASSWORD_HASH` (формат `scrypt:16384:8:1:<salt>:<hex>`, без символа `$` для безопасной передачи через Docker Compose);
+  - `AUTH_SESSION_SECRET` (случайный hex-ключ подписи HMAC-SHA256).
+- Plaintext-пароли и секреты не хранить в Git, коде или логах.
+
+### Авторизация и режимы интерфейса
+
+- **Неавторизованный пользователь**: строго режим просмотра (`READ-ONLY`), панель настроек скрыта, `PATCH /session/settings` возвращает `401`.
+- **Авторизованный оператор**: вход через кнопку «Войти» в шапке. Поддерживается опция «Запомнить меня на 30 дней» (`remember_me: true` выставляет persistent `HttpOnly`, `SameSite=Lax` cookie с `Max-Age=2592000`; при `false` — сессионная cookie до закрытия браузера). После входа открывается секция **«Настройки контура (Dry-Run · Spot)»**: Kill Switch, разрешение виртуальных входов, лимиты позиций/убытка/просадки и интервал обновления. Режимы `dry_run=true` и `trading_mode=spot` изменению из UI не подлежат.
+
+### Внешние адреса и `nginx-master`
+
+Маршрутизация настроена на втором сервере `nginx-master` (`192.168.1.80`, файл `/srv/nginx-master/nginx/snippets/diflector-locations.conf`) с проксированием на `192.168.1.92` под штатной защитой TLS + `necrolich-auth` (без `necrolich-public.conf`):
+
+- Фронтенд: `https://necrolich.ru/diflector/tradeai` (локально: `http://127.0.0.1:3000/diflector/tradeai`)
+- API: `https://necrolich.ru/diflector/tradeai/api/` (локально: `http://127.0.0.1:8100/`, Swagger: `https://necrolich.ru/diflector/tradeai/api/docs`)
+
+### Основные команды
+
+```bash
+# Поднять базовый стек (postgres, ai-worker, backend, frontend с hot-reload)
+make up
+# или: docker compose up -d
+
+# Поднять стек вместе с freqtrade (профиль dry-run, с проверкой config_guard)
+make up-dry-run
+# или: docker compose --profile dry-run up -d
+
+# Остановить все сервисы
+make down
+
+# Пересобрать образы и посмотреть статус/логи
+make build
+make ps
+make logs
+
+# Проверить безопасность конфигов Freqtrade
+make verify-config
+
+# Проверить версию и работу freqtrade (без запуска торговли)
+docker compose --profile dry-run run --rm --no-deps freqtrade --version
+
+# Запустить юнит-тесты Python (внутри контейнера backend, без сети и ключей)
+docker compose run --rm --no-deps \
+  -v "$PWD/tests:/tests:ro" \
+  -v "$PWD/configs:/configs:ro" \
+  -v "$PWD/services/ai-worker:/opt/ai_worker:ro" \
+  backend sh -c "pip install -q pytest pandas && PYTHONPATH=/opt/ai_worker:/app:/opt/tradeai_shared pytest /tests -v"
+
+# Проверить типы фронтенда
+pnpm --dir services/frontend typecheck
+```
+
+### Git
+
+- Локальная ветка: `main`, remote `origin`: `https://github.com/DiFlector/TradeAI.git`.
+- `.env`, `node_modules`, `.next`, `.codebase-memory`, данные OHLCV и артефакты моделей исключены через `.gitignore`.
