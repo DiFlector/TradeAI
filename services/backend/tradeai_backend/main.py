@@ -1,14 +1,22 @@
 from __future__ import annotations
 
+import hmac
 import json
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import Depends, FastAPI
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
+from tradeai_backend.auth import (
+    SESSION_COOKIE_NAME,
+    SESSION_TTL_SECONDS,
+    create_session_token,
+    verify_password,
+    verify_session_token,
+)
 from tradeai_backend.clients.freqtrade_ro import ping_freqtrade
 from tradeai_backend.config import settings
 from tradeai_backend.db import check_db_health, get_db_connection, get_engine
@@ -19,9 +27,13 @@ from tradeai_shared.config_guard import (
     redact_config,
 )
 from tradeai_shared.schemas import (
+    AuthStatusResponse,
     DataQualityReportItem,
     ExperimentItem,
+    LoginRequest,
     RiskEventItem,
+    RuntimeSettingsResponse,
+    RuntimeSettingsUpdate,
     ServiceHealthItem,
     SystemStatusResponse,
     TradeRecord,
@@ -67,11 +79,26 @@ def _record_backend_heartbeat(report: SafetyReport) -> None:
                 {
                     "status": "healthy" if report.ok else "degraded",
                     "mode": report.environment,
-                    "details": json.dumps({"read_only_api": True, "config_ok": report.ok}),
+                    "details": json.dumps({"read_only_trading": True, "config_ok": report.ok}),
                 },
             )
     except Exception:
         pass
+
+
+def get_optional_operator(
+    session_cookie: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+) -> str | None:
+    return verify_session_token(session_cookie, settings.auth_session_secret)
+
+
+def require_operator(operator: str | None = Depends(get_optional_operator)) -> str:
+    if not operator:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Требуется авторизация оператора.",
+        )
+    return operator
 
 
 @asynccontextmanager
@@ -82,12 +109,12 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="tradeAI Observability API (Read-Only)",
+    title="tradeAI Observability & Dry-Run Control API",
     version="0.1.0",
     root_path=settings.root_path,
     description=(
-        "Локальный read-only API наблюдаемости для исследовательского спотового AI-трейдера OKX. "
-        "Размещение, изменение и отмена ордеров в этом сервисе намеренно отсутствуют."
+        "API наблюдаемости и безопасных настроек dry-run контура для исследовательского AI-трейдера OKX. "
+        "Размещение, изменение и отмена реальных ордеров, а также включение live-режима намеренно отсутствуют."
     ),
     lifespan=lifespan,
 )
@@ -96,8 +123,8 @@ origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=False,
-    allow_methods=["GET"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["*"],
 )
 
@@ -106,15 +133,216 @@ app.add_middleware(
 def healthz() -> dict[str, Any]:
     db_ok = check_db_health()
     _, report = _load_safety_state()
-    status = "ok" if (db_ok and report.ok) else "degraded"
+    overall = "ok" if (db_ok and report.ok) else "degraded"
     return {
-        "status": status,
+        "status": overall,
         "database": "ok" if db_ok else "error",
         "config_guard_ok": report.ok,
         "dry_run": report.dry_run,
         "trading_mode": report.trading_mode,
         "read_only_api": True,
     }
+
+
+@app.post("/api/v1/auth/login", response_model=AuthStatusResponse)
+def login(payload: LoginRequest, response: Response) -> AuthStatusResponse:
+    if not settings.auth_password_hash or not settings.auth_session_secret:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Авторизация не настроена на сервере.",
+        )
+
+    username_ok = hmac.compare_digest(payload.username.strip(), settings.auth_username)
+    password_ok = verify_password(payload.password, settings.auth_password_hash)
+    if not (username_ok and password_ok):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Неверный логин или пароль.",
+        )
+
+    token = create_session_token(settings.auth_username, settings.auth_session_secret)
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        max_age=SESSION_TTL_SECONDS,
+        httponly=True,
+        samesite="lax",
+        path="/",
+    )
+    return AuthStatusResponse(authenticated=True, username=settings.auth_username)
+
+
+@app.post("/api/v1/auth/logout", response_model=AuthStatusResponse)
+def logout(response: Response) -> AuthStatusResponse:
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+    return AuthStatusResponse(authenticated=False, username=None)
+
+
+@app.get("/api/v1/auth/me", response_model=AuthStatusResponse)
+def auth_me(operator: str | None = Depends(get_optional_operator)) -> AuthStatusResponse:
+    return AuthStatusResponse(authenticated=operator is not None, username=operator)
+
+
+@app.get("/api/v1/settings", response_model=RuntimeSettingsResponse)
+def get_runtime_settings(
+    conn: Connection = Depends(get_db_connection),
+) -> RuntimeSettingsResponse:
+    row = conn.execute(
+        text(
+            """
+            SELECT
+                kill_switch_active,
+                dry_run_entries_enabled,
+                max_open_trades,
+                max_daily_loss_pct,
+                max_drawdown_pct,
+                auto_refresh_sec,
+                updated_by,
+                updated_at
+            FROM app.runtime_settings
+            WHERE id = 1
+            """
+        )
+    ).mappings().first()
+
+    if row is None:
+        return RuntimeSettingsResponse(
+            kill_switch_active=False,
+            dry_run_entries_enabled=True,
+            max_open_trades=1,
+            max_daily_loss_pct=3.0,
+            max_drawdown_pct=10.0,
+            auto_refresh_sec=15,
+            dry_run=True,
+            trading_mode="spot",
+            updated_by="system",
+            updated_at=None,
+        )
+
+    return RuntimeSettingsResponse(
+        **dict(row),
+        dry_run=True,
+        trading_mode="spot",
+    )
+
+
+@app.patch("/api/v1/settings", response_model=RuntimeSettingsResponse)
+def update_runtime_settings(
+    payload: RuntimeSettingsUpdate,
+    operator: str = Depends(require_operator),
+) -> RuntimeSettingsResponse:
+    updates = payload.model_dump(exclude_none=True)
+    with get_engine().begin() as conn:
+        current = conn.execute(
+            text(
+                """
+                SELECT
+                    kill_switch_active,
+                    dry_run_entries_enabled,
+                    max_open_trades,
+                    max_daily_loss_pct,
+                    max_drawdown_pct,
+                    auto_refresh_sec
+                FROM app.runtime_settings
+                WHERE id = 1
+                """
+            )
+        ).mappings().first()
+
+        base = dict(current) if current else {
+            "kill_switch_active": False,
+            "dry_run_entries_enabled": True,
+            "max_open_trades": 1,
+            "max_daily_loss_pct": 3.0,
+            "max_drawdown_pct": 10.0,
+            "auto_refresh_sec": 15,
+        }
+        merged = {**base, **updates}
+
+        # Если включён Kill Switch, новые виртуальные входы автоматически блокируются
+        if merged["kill_switch_active"]:
+            merged["dry_run_entries_enabled"] = False
+
+        updated_row = conn.execute(
+            text(
+                """
+                INSERT INTO app.runtime_settings (
+                    id,
+                    kill_switch_active,
+                    dry_run_entries_enabled,
+                    max_open_trades,
+                    max_daily_loss_pct,
+                    max_drawdown_pct,
+                    auto_refresh_sec,
+                    updated_by,
+                    updated_at
+                )
+                VALUES (
+                    1,
+                    :kill_switch_active,
+                    :dry_run_entries_enabled,
+                    :max_open_trades,
+                    :max_daily_loss_pct,
+                    :max_drawdown_pct,
+                    :auto_refresh_sec,
+                    :updated_by,
+                    NOW()
+                )
+                ON CONFLICT (id)
+                DO UPDATE SET
+                    kill_switch_active = EXCLUDED.kill_switch_active,
+                    dry_run_entries_enabled = EXCLUDED.dry_run_entries_enabled,
+                    max_open_trades = EXCLUDED.max_open_trades,
+                    max_daily_loss_pct = EXCLUDED.max_daily_loss_pct,
+                    max_drawdown_pct = EXCLUDED.max_drawdown_pct,
+                    auto_refresh_sec = EXCLUDED.auto_refresh_sec,
+                    updated_by = EXCLUDED.updated_by,
+                    updated_at = NOW()
+                RETURNING
+                    kill_switch_active,
+                    dry_run_entries_enabled,
+                    max_open_trades,
+                    max_daily_loss_pct,
+                    max_drawdown_pct,
+                    auto_refresh_sec,
+                    updated_by,
+                    updated_at
+                """
+            ),
+            {**merged, "updated_by": operator},
+        ).mappings().one()
+
+        severity = "warning" if merged["kill_switch_active"] else "info"
+        event_type = "kill_switch_toggled" if "kill_switch_active" in updates else "settings_updated"
+        msg = (
+            f"Оператор {operator} обновил настройки dry-run контура: "
+            f"kill_switch={merged['kill_switch_active']}, "
+            f"entries={merged['dry_run_entries_enabled']}, "
+            f"max_open_trades={merged['max_open_trades']}, "
+            f"max_daily_loss={merged['max_daily_loss_pct']}%, "
+            f"max_dd={merged['max_drawdown_pct']}%."
+        )
+        conn.execute(
+            text(
+                """
+                INSERT INTO app.risk_events (event_type, severity, kill_switch_active, message, metadata)
+                VALUES (:event_type, :severity, :kill_switch_active, :message, CAST(:metadata AS jsonb))
+                """
+            ),
+            {
+                "event_type": event_type,
+                "severity": severity,
+                "kill_switch_active": merged["kill_switch_active"],
+                "message": msg,
+                "metadata": json.dumps({"operator": operator, "changes": updates}),
+            },
+        )
+
+    return RuntimeSettingsResponse(
+        **dict(updated_row),
+        dry_run=True,
+        trading_mode="spot",
+    )
 
 
 @app.get("/api/v1/system/status", response_model=SystemStatusResponse)
@@ -134,7 +362,7 @@ async def system_status(conn: Connection = Depends(get_db_connection)) -> System
             service_name="backend",
             status="healthy" if report.ok else "degraded",
             mode=report.environment,
-            details={"read_only_api": True, "config_errors": report.errors},
+            details={"read_only_trading": True, "config_errors": report.errors},
         ),
         ServiceHealthItem(
             service_name="freqtrade",
@@ -159,18 +387,11 @@ async def system_status(conn: Connection = Depends(get_db_connection)) -> System
         for row in hb_rows:
             services.append(ServiceHealthItem(**dict(row)))
 
-        ks_row = conn.execute(
-            text(
-                """
-                SELECT kill_switch_active
-                FROM app.risk_events
-                ORDER BY created_at DESC, id DESC
-                LIMIT 1
-                """
-            )
+        rs_row = conn.execute(
+            text("SELECT kill_switch_active FROM app.runtime_settings WHERE id = 1")
         ).first()
-        if ks_row is not None:
-            kill_switch_active = bool(ks_row[0])
+        if rs_row is not None:
+            kill_switch_active = bool(rs_row[0])
     except Exception:
         pass
 

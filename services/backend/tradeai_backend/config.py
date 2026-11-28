@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     freqtrade_api_password: str = ""
     root_path: str = ""
     cors_origins: str = "http://127.0.0.1:3000,http://localhost:3000,https://necrolich.ru"
+    auth_username: str = "diflector"
+    auth_password_hash: str = ""
+    auth_session_secret: str = ""
 
 
 settings = Settings()

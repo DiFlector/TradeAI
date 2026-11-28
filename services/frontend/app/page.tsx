@@ -1,3 +1,4 @@
+import { headers } from "next/headers"
 import {
   Activity,
   Database,
@@ -6,7 +7,17 @@ import {
   ShieldCheck,
 } from "lucide-react"
 
-import { getExperiments, getRiskEvents, getSystemStatus } from "@/lib/api"
+import {
+  OperatorAuthBar,
+  OperatorSettingsPanel,
+} from "@/components/operator-controls"
+import {
+  getAuthStatus,
+  getExperiments,
+  getRiskEvents,
+  getRuntimeSettings,
+  getSystemStatus,
+} from "@/lib/api"
 
 export const dynamic = "force-dynamic"
 
@@ -23,10 +34,15 @@ function statusBadgeClass(status: string): string {
 }
 
 export default async function HomePage() {
-  const [system, riskEvents, experiments] = await Promise.all([
+  const reqHeaders = await headers()
+  const cookieHeader = reqHeaders.get("cookie") || ""
+
+  const [system, riskEvents, experiments, auth, runtimeSettings] = await Promise.all([
     getSystemStatus(),
     getRiskEvents(),
     getExperiments(),
+    getAuthStatus(cookieHeader),
+    getRuntimeSettings(),
   ])
 
   return (
@@ -37,7 +53,8 @@ export default async function HomePage() {
             tradeAI · Панель наблюдаемости
           </h1>
           <p className="text-sm text-muted-foreground">
-            Исследовательский AI-трейдер OKX · только спот · интерфейс только для чтения
+            Исследовательский AI-трейдер OKX · только спот ·{" "}
+            {auth.authenticated ? "режим оператора (dry-run настройки)" : "режим просмотра"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
@@ -48,9 +65,7 @@ export default async function HomePage() {
           <span className="inline-flex items-center border bg-muted px-3 py-1 uppercase">
             {system?.trading_mode ?? "spot"} ONLY
           </span>
-          <span className="inline-flex items-center border bg-muted px-3 py-1">
-            READ-ONLY UI
-          </span>
+          <OperatorAuthBar auth={auth} />
         </div>
       </header>
 
@@ -95,7 +110,9 @@ export default async function HomePage() {
                 {system.kill_switch_active ? "АКТИВЕН" : "Выключен"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Управление ордерами из UI отключено
+                {runtimeSettings
+                  ? `Входы dry-run: ${runtimeSettings.dry_run_entries_enabled ? "вкл" : "выкл"}`
+                  : "Управление ордерами отключено"}
               </p>
             </div>
 
@@ -110,6 +127,10 @@ export default async function HomePage() {
               </p>
             </div>
           </section>
+
+          {auth.authenticated && runtimeSettings && (
+            <OperatorSettingsPanel initialSettings={runtimeSettings} />
+          )}
 
           <section className="space-y-3">
             <h2 className="text-base font-semibold">Микросервисы</h2>

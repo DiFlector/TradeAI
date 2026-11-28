@@ -85,3 +85,35 @@ class RiskEventItem(BaseModel):
     message: str
     metadata: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
+
+
+class AuthStatusResponse(BaseModel):
+    authenticated: bool
+    username: str | None = None
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class RuntimeSettingsResponse(BaseModel):
+    kill_switch_active: bool
+    dry_run_entries_enabled: bool
+    max_open_trades: int
+    max_daily_loss_pct: float
+    max_drawdown_pct: float
+    auto_refresh_sec: int
+    dry_run: bool = True
+    trading_mode: str = "spot"
+    updated_by: str = "system"
+    updated_at: datetime | None = None
+
+
+class RuntimeSettingsUpdate(BaseModel):
+    kill_switch_active: bool | None = None
+    dry_run_entries_enabled: bool | None = None
+    max_open_trades: int | None = Field(default=None, ge=1, le=5)
+    max_daily_loss_pct: float | None = Field(default=None, ge=0.5, le=20.0)
+    max_drawdown_pct: float | None = Field(default=None, ge=1.0, le=50.0)
+    auto_refresh_sec: int | None = Field(default=None, ge=5, le=300)

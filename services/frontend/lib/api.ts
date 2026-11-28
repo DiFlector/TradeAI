@@ -43,12 +43,31 @@ export interface ExperimentItem {
   created_at: string
 }
 
-const BACKEND_URL = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000"
+export interface AuthStatusResponse {
+  authenticated: boolean
+  username: string | null
+}
 
-async function fetchBackend<T>(path: string): Promise<T | null> {
+export interface RuntimeSettings {
+  kill_switch_active: boolean
+  dry_run_entries_enabled: boolean
+  max_open_trades: number
+  max_daily_loss_pct: number
+  max_drawdown_pct: number
+  auto_refresh_sec: number
+  dry_run: boolean
+  trading_mode: string
+  updated_by: string
+  updated_at: string | null
+}
+
+const BACKEND_URL = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8100"
+
+async function fetchBackend<T>(path: string, cookieHeader?: string): Promise<T | null> {
   try {
     const res = await fetch(`${BACKEND_URL}${path}`, {
       cache: "no-store",
+      headers: cookieHeader ? { cookie: cookieHeader } : undefined,
     })
     if (!res.ok) return null
     return (await res.json()) as T
@@ -67,4 +86,17 @@ export async function getRiskEvents(): Promise<RiskEventItem[]> {
 
 export async function getExperiments(): Promise<ExperimentItem[]> {
   return (await fetchBackend<ExperimentItem[]>("/api/v1/experiments?limit=10")) ?? []
+}
+
+export async function getAuthStatus(cookieHeader?: string): Promise<AuthStatusResponse> {
+  return (
+    (await fetchBackend<AuthStatusResponse>("/api/v1/auth/me", cookieHeader)) ?? {
+      authenticated: false,
+      username: null,
+    }
+  )
+}
+
+export async function getRuntimeSettings(): Promise<RuntimeSettings | null> {
+  return fetchBackend<RuntimeSettings>("/api/v1/settings")
 }

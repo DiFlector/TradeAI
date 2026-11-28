@@ -74,6 +74,21 @@ VALUES (
     '{"dry_run": true, "trading_mode": "spot", "whitelist": ["BTC/USDT"]}'::jsonb
 );
 
+-- Настройки безопасного dry-run контура и UI (только для авторизованного оператора)
+CREATE TABLE IF NOT EXISTS app.runtime_settings (
+    id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    kill_switch_active BOOLEAN NOT NULL DEFAULT FALSE,
+    dry_run_entries_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    max_open_trades INTEGER NOT NULL DEFAULT 1,
+    max_daily_loss_pct DOUBLE PRECISION NOT NULL DEFAULT 3.0,
+    max_drawdown_pct DOUBLE PRECISION NOT NULL DEFAULT 10.0,
+    auto_refresh_sec INTEGER NOT NULL DEFAULT 15,
+    updated_by TEXT NOT NULL DEFAULT 'system',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO app.runtime_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
 -- Права на таблицы и последовательности схемы app
 SELECT format('GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA app TO %I, %I', :'backend_user', :'ai_worker_user');
 \gexec

@@ -108,6 +108,9 @@ services:
       FREQTRADE_API_USERNAME: ${FREQTRADE_API_USERNAME:-tradeai_internal_ro}
       FREQTRADE_API_PASSWORD: ${FREQTRADE_API_PASSWORD:-change_me_freqtrade_api}
       ROOT_PATH: /diflector/tradeai/api
+      AUTH_USERNAME: ${AUTH_USERNAME:-diflector}
+      AUTH_PASSWORD_HASH: ${AUTH_PASSWORD_HASH:-}
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:-}
     volumes:
       - ./configs:/configs:ro
     ports:
