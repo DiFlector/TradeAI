@@ -47,17 +47,17 @@ export default async function HomePage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-6 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-5">
-        <div className="space-y-1">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-5 lg:flex-nowrap">
+        <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">
             tradeAI · Панель наблюдаемости
           </h1>
           <p className="text-sm text-muted-foreground">
             Исследовательский AI-трейдер OKX · только спот ·{" "}
-            {auth.authenticated ? "режим оператора (dry-run настройки)" : "режим просмотра"}
+            {auth.authenticated ? "режим оператора" : "режим просмотра"}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2 text-xs font-medium">
           <span className="inline-flex items-center gap-1.5 border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-600 dark:text-emerald-400">
             <ShieldCheck className="size-3.5" />
             {system?.dry_run ? "DRY-RUN" : "НЕ ПОДТВЕРЖДЁН"}
