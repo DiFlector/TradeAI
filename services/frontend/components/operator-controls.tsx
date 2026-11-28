@@ -69,6 +69,7 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
           type="button"
           variant="outline"
           size="sm"
+          className="w-24 justify-center"
           disabled={loading}
           onClick={handleLogout}
         >
@@ -89,6 +90,7 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
           type="button"
           variant="outline"
           size="sm"
+          className="w-24 justify-center"
           onClick={() => setShowForm((v) => !v)}
         >
           <LogIn className="size-3.5" />
@@ -338,7 +340,7 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
           <p className="text-xs text-muted-foreground">
             Режим <code>dry_run=true</code> и <code>trading_mode=spot</code> заблокированы политикой безопасности.
           </p>
-          <Button type="submit" size="sm" disabled={saving}>
+          <Button type="submit" size="sm" className="w-44 justify-center" disabled={saving}>
             <Save className="size-3.5" />
             {saving ? "Сохранение..." : "Сохранить настройки"}
           </Button>
