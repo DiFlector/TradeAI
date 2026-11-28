@@ -1,12 +1,81 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
+
+
+def load_ohlcv_file(path: Path) -> pd.DataFrame:
+    """Загружает OHLCV-файл форматов feather / parquet / json / csv."""
+    suffix = path.suffix.lower()
+    if suffix == ".feather":
+        return pd.read_feather(path)
+    if suffix == ".parquet":
+        return pd.read_parquet(path)
+    if suffix == ".csv":
+        return pd.read_csv(path)
+    if suffix == ".json":
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if raw and isinstance(raw[0], list):
+            df = pd.DataFrame(raw, columns=["date", "open", "high", "low", "close", "volume"])
+            df["date"] = pd.to_datetime(df["date"], unit="ms", utc=True)
+            return df
+        return pd.DataFrame(raw)
+    raise ValueError(f"Неподдерживаемый формат OHLCV файла: {path.suffix}")
+
+
+def save_data_quality_report(
+    engine: Engine,
+    *,
+    exchange: str,
+    pair: str,
+    timeframe: str,
+    dataset_path: Path,
+    result: DataQualityResult,
+) -> int:
+    """Сохраняет отчёт качества OHLCV в таблицу app.data_quality_reports."""
+    sha256 = compute_file_sha256(dataset_path)
+    with engine.begin() as conn:
+        report_id = conn.execute(
+            text(
+                """
+                INSERT INTO app.data_quality_reports (
+                    exchange, pair, timeframe, dataset_path, sha256,
+                    row_count, start_ts, end_ts, missing_candles,
+                    duplicate_candles, invalid_ohlcv_rows, passed, details
+                )
+                VALUES (
+                    :exchange, :pair, :timeframe, :dataset_path, :sha256,
+                    :row_count, :start_ts, :end_ts, :missing_candles,
+                    :duplicate_candles, :invalid_ohlcv_rows, :passed, CAST(:details AS jsonb)
+                )
+                RETURNING id
+                """
+            ),
+            {
+                "exchange": exchange,
+                "pair": pair,
+                "timeframe": timeframe,
+                "dataset_path": str(dataset_path),
+                "sha256": sha256,
+                "row_count": result.row_count,
+                "start_ts": result.start_ts,
+                "end_ts": result.end_ts,
+                "missing_candles": result.missing_candles,
+                "duplicate_candles": result.duplicate_candles,
+                "invalid_ohlcv_rows": result.invalid_ohlcv_rows,
+                "passed": result.passed,
+                "details": json.dumps(result.details),
+            },
+        ).scalar_one()
+    return int(report_id)
 
 
 @dataclass(frozen=True)

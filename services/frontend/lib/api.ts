@@ -40,6 +40,41 @@ export interface ExperimentItem {
   pair: string
   timeframe: string
   status: string
+  metrics: Record<string, unknown>
+  limitations: string
+  created_at: string
+}
+
+export interface TradeRecord {
+  id: number
+  pair: string
+  is_open: boolean
+  amount: number
+  open_rate: number
+  close_rate: number | null
+  close_profit: number | null
+  close_profit_abs: number | null
+  stake_amount: number
+  strategy: string | null
+  open_date: string | null
+  close_date: string | null
+}
+
+export interface DataQualityReportItem {
+  id: number
+  exchange: string
+  pair: string
+  timeframe: string
+  dataset_path: string
+  sha256: string
+  row_count: number
+  start_ts: string | null
+  end_ts: string | null
+  missing_candles: number
+  duplicate_candles: number
+  invalid_ohlcv_rows: number
+  passed: boolean
+  details: Record<string, unknown>
   created_at: string
 }
 
@@ -85,7 +120,15 @@ export async function getRiskEvents(): Promise<RiskEventItem[]> {
 }
 
 export async function getExperiments(): Promise<ExperimentItem[]> {
-  return (await fetchBackend<ExperimentItem[]>("/api/v1/experiments?limit=10")) ?? []
+  return (await fetchBackend<ExperimentItem[]>("/api/v1/experiments?limit=20")) ?? []
+}
+
+export async function getDataQualityReports(): Promise<DataQualityReportItem[]> {
+  return (await fetchBackend<DataQualityReportItem[]>("/api/v1/data-quality?limit=10")) ?? []
+}
+
+export async function getTrades(): Promise<TradeRecord[]> {
+  return (await fetchBackend<TradeRecord[]>("/api/v1/trades?limit=20")) ?? []
 }
 
 export async function getAuthStatus(cookieHeader?: string): Promise<AuthStatusResponse> {

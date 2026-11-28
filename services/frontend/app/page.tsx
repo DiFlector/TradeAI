@@ -13,10 +13,12 @@ import {
 } from "@/components/operator-controls"
 import {
   getAuthStatus,
+  getDataQualityReports,
   getExperiments,
   getRiskEvents,
   getRuntimeSettings,
   getSystemStatus,
+  getTrades,
 } from "@/lib/api"
 
 export const dynamic = "force-dynamic"
@@ -25,25 +27,36 @@ function statusBadgeClass(status: string): string {
   switch (status) {
     case "healthy":
     case "ok":
+    case "passed_research":
       return "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
     case "offline":
+    case "recorded":
+    case "needs_more_data":
       return "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
     default:
       return "border-destructive/30 bg-destructive/10 text-destructive"
   }
 }
 
+function formatMetricPct(val: unknown): string {
+  if (typeof val !== "number" || Number.isNaN(val)) return "—"
+  return `${val >= 0 ? "+" : ""}${val.toFixed(2)}%`
+}
+
 export default async function HomePage() {
   const reqHeaders = await headers()
   const cookieHeader = reqHeaders.get("cookie") || ""
 
-  const [system, riskEvents, experiments, auth, runtimeSettings] = await Promise.all([
-    getSystemStatus(),
-    getRiskEvents(),
-    getExperiments(),
-    getAuthStatus(cookieHeader),
-    getRuntimeSettings(),
-  ])
+  const [system, riskEvents, experiments, dqReports, trades, auth, runtimeSettings] =
+    await Promise.all([
+      getSystemStatus(),
+      getRiskEvents(),
+      getExperiments(),
+      getDataQualityReports(),
+      getTrades(),
+      getAuthStatus(cookieHeader),
+      getRuntimeSettings(),
+    ])
 
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-6 py-8">
@@ -118,12 +131,14 @@ export default async function HomePage() {
 
             <div className="border bg-card p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Эксперименты</span>
+                <span>Эксперименты / Отчёты</span>
                 <FlaskConical className="size-4" />
               </div>
-              <p className="mt-2 text-xl font-semibold">{experiments.length}</p>
+              <p className="mt-2 text-xl font-semibold">
+                {experiments.length} / {dqReports.length}
+              </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Зафиксировано в PostgreSQL (app)
+                Сделок dry-run: {trades.length}
               </p>
             </div>
           </section>
@@ -155,6 +170,179 @@ export default async function HomePage() {
                   </p>
                 </div>
               ))}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-base font-semibold">
+              Качество данных OHLCV (Этап 1)
+            </h2>
+            <div className="overflow-x-auto border bg-card">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-2.5">Пара / TF</th>
+                    <th className="px-4 py-2.5">Свечей</th>
+                    <th className="px-4 py-2.5">Пропуски / Дубл. / Ошибки</th>
+                    <th className="px-4 py-2.5">SHA-256</th>
+                    <th className="px-4 py-2.5">Статус</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {dqReports.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="px-4 py-4 text-center text-xs text-muted-foreground"
+                      >
+                        Отчётов качества пока нет
+                      </td>
+                    </tr>
+                  ) : (
+                    dqReports.map((r) => (
+                      <tr key={r.id}>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          {r.exchange.toUpperCase()} {r.pair} ({r.timeframe})
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          {r.row_count}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          {r.missing_candles} / {r.duplicate_candles} / {r.invalid_ohlcv_rows}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">
+                          {r.sha256.slice(0, 12)}…
+                        </td>
+                        <td className="px-4 py-2.5 text-xs">
+                          <span
+                            className={`border px-2 py-0.5 font-medium ${statusBadgeClass(r.passed ? "ok" : "error")}`}
+                          >
+                            {r.passed ? "PASS" : "FAIL"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-base font-semibold">
+              Эксперименты и модели (Этапы 2–3)
+            </h2>
+            <div className="overflow-x-auto border bg-card">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-2.5">Run ID / Этап</th>
+                    <th className="px-4 py-2.5">Стратегия / Модель</th>
+                    <th className="px-4 py-2.5">Чист. доходность</th>
+                    <th className="px-4 py-2.5">Max DD</th>
+                    <th className="px-4 py-2.5">Сделок</th>
+                    <th className="px-4 py-2.5">Статус</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {experiments.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="px-4 py-4 text-center text-xs text-muted-foreground"
+                      >
+                        Экспериментов пока нет
+                      </td>
+                    </tr>
+                  ) : (
+                    experiments.map((exp) => (
+                      <tr key={exp.id}>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          <div>{exp.run_id}</div>
+                          <div className="text-muted-foreground">{exp.stage}</div>
+                        </td>
+                        <td className="px-4 py-2.5 text-xs">
+                          <div className="font-medium">{exp.strategy_name}</div>
+                          <div className="text-muted-foreground">
+                            {exp.model_name ?? "rule-based"}
+                          </div>
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          {formatMetricPct(exp.metrics?.net_return_pct)}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          {formatMetricPct(exp.metrics?.max_drawdown_pct)}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          {typeof exp.metrics?.trades === "number"
+                            ? exp.metrics.trades
+                            : "—"}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs">
+                          <span
+                            className={`border px-2 py-0.5 font-medium ${statusBadgeClass(exp.status)}`}
+                          >
+                            {exp.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-base font-semibold">
+              Виртуальные сделки Dry-Run (схема freqtrade · RO)
+            </h2>
+            <div className="overflow-x-auto border bg-card">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-2.5">ID / Пара</th>
+                    <th className="px-4 py-2.5">Стратегия</th>
+                    <th className="px-4 py-2.5">Статус</th>
+                    <th className="px-4 py-2.5">Цена входа</th>
+                    <th className="px-4 py-2.5">Прибыль</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {trades.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="px-4 py-4 text-center text-xs text-muted-foreground"
+                      >
+                        Виртуальных сделок пока нет
+                      </td>
+                    </tr>
+                  ) : (
+                    trades.map((tr) => (
+                      <tr key={tr.id}>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          #{tr.id} {tr.pair}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs">
+                          {tr.strategy ?? "—"}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs">
+                          {tr.is_open ? "OPEN" : "CLOSED"}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          {tr.open_rate.toFixed(2)}
+                        </td>
+                        <td className="px-4 py-2.5 font-mono text-xs">
+                          {tr.close_profit !== null
+                            ? `${(tr.close_profit * 100).toFixed(2)}%`
+                            : "—"}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </section>
 

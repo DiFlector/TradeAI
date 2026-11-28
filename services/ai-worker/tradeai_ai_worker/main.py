@@ -89,14 +89,61 @@ def run_worker() -> int:
     return 0
 
 
+def run_check_ohlcv(args: argparse.Namespace) -> int:
+    from tradeai_ai_worker.data_quality import (
+        evaluate_ohlcv_dataframe,
+        load_ohlcv_file,
+        save_data_quality_report,
+    )
+
+    dataset_path = Path(args.file)
+    if not dataset_path.is_file():
+        logger.error("Файл OHLCV не найден: %s", dataset_path)
+        return 1
+
+    df = load_ohlcv_file(dataset_path)
+    result = evaluate_ohlcv_dataframe(df, timeframe_minutes=args.timeframe_minutes)
+    engine = get_engine()
+    report_id = save_data_quality_report(
+        engine,
+        exchange=args.exchange,
+        pair=args.pair,
+        timeframe=args.timeframe,
+        dataset_path=dataset_path,
+        result=result,
+    )
+    logger.info(
+        "Отчёт качества #%s сохранён: pair=%s tf=%s rows=%s missing=%s dup=%s invalid=%s passed=%s",
+        report_id,
+        args.pair,
+        args.timeframe,
+        result.row_count,
+        result.missing_candles,
+        result.duplicate_candles,
+        result.invalid_ohlcv_rows,
+        result.passed,
+    )
+    return 0 if result.passed else 2
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="tradeAI AI/Research Worker")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("worker", help="Запустить фоновый heartbeat-воркер исследований")
+
+    chk = sub.add_parser("check-ohlcv", help="Проверить OHLCV-файл и записать отчёт в Postgres")
+    chk.add_argument("--file", required=True, help="Путь к OHLCV-файлу (.feather/.parquet/.json/.csv)")
+    chk.add_argument("--exchange", default="okx")
+    chk.add_argument("--pair", default="BTC/USDT")
+    chk.add_argument("--timeframe", default="15m")
+    chk.add_argument("--timeframe-minutes", type=int, default=15)
+
     args = parser.parse_args()
 
     if args.command == "worker":
         return run_worker()
+    if args.command == "check-ohlcv":
+        return run_check_ohlcv(args)
     return 1
 
 
