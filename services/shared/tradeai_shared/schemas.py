@@ -118,3 +118,45 @@ class RuntimeSettingsUpdate(BaseModel):
     max_daily_loss_pct: float | None = Field(default=None, ge=0.5, le=20.0)
     max_drawdown_pct: float | None = Field(default=None, ge=1.0, le=50.0)
     auto_refresh_sec: int | None = Field(default=None, ge=5, le=300)
+
+
+class CandleItem(BaseModel):
+    time: int
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float
+
+
+class MarketCandlesResponse(BaseModel):
+    pair: str
+    timeframe: str
+    last_price: float | None = None
+    change_24h_pct: float | None = None
+    candles: list[CandleItem] = Field(default_factory=list)
+    updated_at: datetime
+
+
+class LiveTradeItem(TradeRecord):
+    current_rate: float | None = None
+    current_profit_pct: float | None = None
+    current_profit_abs: float | None = None
+
+
+class PortfolioSummaryResponse(BaseModel):
+    stake_currency: str = "USDT"
+    starting_balance: float
+    total_balance: float
+    free_balance: float
+    in_trades_balance: float
+    active_trades_count: int
+    max_open_trades: int
+    closed_trades_count: int
+    winning_trades_count: int
+    losing_trades_count: int
+    win_rate_pct: float | None = None
+    total_profit_abs: float
+    total_profit_pct: float
+    trades: list[LiveTradeItem] = Field(default_factory=list)
+    updated_at: datetime

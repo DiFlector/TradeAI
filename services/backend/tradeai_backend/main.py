@@ -3,6 +3,7 @@ from __future__ import annotations
 import hmac
 import json
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Response, status
@@ -18,7 +19,13 @@ from tradeai_backend.auth import (
     verify_password,
     verify_session_token,
 )
-from tradeai_backend.clients.freqtrade_ro import ping_freqtrade
+from tradeai_backend.clients.freqtrade_ro import (
+    OKX_BAR_MAP,
+    fetch_freqtrade_balance,
+    fetch_freqtrade_open_trades,
+    fetch_okx_candles,
+    ping_freqtrade,
+)
 from tradeai_backend.config import settings
 from tradeai_backend.db import check_db_health, get_db_connection, get_engine
 from tradeai_shared.config_guard import (
@@ -31,7 +38,10 @@ from tradeai_shared.schemas import (
     AuthStatusResponse,
     DataQualityReportItem,
     ExperimentItem,
+    LiveTradeItem,
     LoginRequest,
+    MarketCandlesResponse,
+    PortfolioSummaryResponse,
     RiskEventItem,
     RuntimeSettingsResponse,
     RuntimeSettingsUpdate,
@@ -507,3 +517,173 @@ def list_risk_events(
         {"limit": safe_limit},
     ).mappings()
     return [RiskEventItem(**dict(r)) for r in rows]
+
+
+@app.get("/api/v1/portfolio/summary", response_model=PortfolioSummaryResponse)
+async def portfolio_summary(
+    limit: int = 30, conn: Connection = Depends(get_db_connection)
+) -> PortfolioSummaryResponse:
+    """Read-only единая сводка виртуального баланса и сделок dry-run."""
+    redacted_cfg, _ = _load_safety_state()
+    stake_currency = str(redacted_cfg.get("stake_currency") or "USDT")
+    starting_balance = float(redacted_cfg.get("dry_run_wallet") or 1000.0)
+    max_open_trades = int(redacted_cfg.get("max_open_trades") or 10)
+
+    try:
+        rs_row = conn.execute(
+            text("SELECT max_open_trades FROM app.runtime_settings WHERE id = 1")
+        ).first()
+        if rs_row is not None and rs_row[0] is not None:
+            max_open_trades = int(rs_row[0])
+    except Exception:
+        pass
+
+    db_trades: list[dict[str, Any]] = []
+    exists = conn.execute(text("SELECT to_regclass('freqtrade.trades')")).scalar()
+    if exists is not None:
+        rows = conn.execute(
+            text(
+                """
+                SELECT
+                    id, pair, is_open, amount, open_rate, close_rate,
+                    close_profit, close_profit_abs, stake_amount, strategy,
+                    open_date, close_date
+                FROM freqtrade.trades
+                ORDER BY is_open DESC, id DESC
+                LIMIT :limit
+                """
+            ),
+            {"limit": max(1, min(limit, 200))},
+        ).mappings()
+        db_trades = [dict(r) for r in rows]
+
+    ft_open_list = await fetch_freqtrade_open_trades()
+    ft_balance = await fetch_freqtrade_balance()
+
+    ft_open_by_id: dict[int, dict[str, Any]] = {}
+    if ft_open_list:
+        for item in ft_open_list:
+            tid = item.get("trade_id")
+            if isinstance(tid, int):
+                ft_open_by_id[tid] = item
+
+    live_trades: list[LiveTradeItem] = []
+    closed_count = 0
+    win_count = 0
+    loss_count = 0
+    realized_pnl_abs = 0.0
+    unrealized_pnl_abs = 0.0
+    in_trades_stake = 0.0
+    in_trades_value = 0.0
+    active_count = 0
+
+    for row in db_trades:
+        is_open = bool(row["is_open"])
+        stake_amt = float(row["stake_amount"] or 0.0)
+        cur_rate: float | None = None
+        cur_profit_pct: float | None = None
+        cur_profit_abs: float | None = None
+
+        if is_open:
+            active_count += 1
+            in_trades_stake += stake_amt
+            ft_live = ft_open_by_id.get(int(row["id"]))
+            if ft_live:
+                raw_rate = ft_live.get("current_rate")
+                raw_ratio = ft_live.get("profit_ratio")
+                raw_abs = ft_live.get("profit_abs")
+                if raw_rate is not None:
+                    cur_rate = float(raw_rate)
+                if raw_ratio is not None:
+                    cur_profit_pct = round(float(raw_ratio) * 100.0, 2)
+                if raw_abs is not None:
+                    cur_profit_abs = round(float(raw_abs), 4)
+                    unrealized_pnl_abs += cur_profit_abs
+            in_trades_value += stake_amt + (cur_profit_abs or 0.0)
+        else:
+            closed_count += 1
+            cp_abs = float(row["close_profit_abs"] or 0.0)
+            cp_ratio = row["close_profit"]
+            realized_pnl_abs += cp_abs
+            if (cp_ratio is not None and float(cp_ratio) > 0) or cp_abs > 0:
+                win_count += 1
+            else:
+                loss_count += 1
+
+        live_trades.append(
+            LiveTradeItem(
+                **row,
+                current_rate=cur_rate,
+                current_profit_pct=cur_profit_pct,
+                current_profit_abs=cur_profit_abs,
+            )
+        )
+
+    # Приоритет — живой баланс из Freqtrade /api/v1/balance, иначе расчёт по БД
+    free_balance = max(0.0, starting_balance + realized_pnl_abs - in_trades_stake)
+    total_balance = free_balance + in_trades_value
+    if ft_balance:
+        currencies = ft_balance.get("currencies") or []
+        stake_entry = next(
+            (c for c in currencies if str(c.get("currency", "")).upper() == stake_currency.upper()),
+            None,
+        )
+        if stake_entry is not None and stake_entry.get("free") is not None:
+            free_balance = float(stake_entry["free"])
+        if ft_balance.get("total") is not None:
+            total_balance = float(ft_balance["total"])
+            in_trades_value = max(0.0, total_balance - free_balance)
+
+    total_profit_abs = total_balance - starting_balance
+    total_profit_pct = (
+        (total_profit_abs / starting_balance) * 100.0 if starting_balance > 0 else 0.0
+    )
+    win_rate_pct = (
+        round((win_count / closed_count) * 100.0, 1) if closed_count > 0 else None
+    )
+
+    return PortfolioSummaryResponse(
+        stake_currency=stake_currency,
+        starting_balance=round(starting_balance, 2),
+        total_balance=round(total_balance, 2),
+        free_balance=round(free_balance, 2),
+        in_trades_balance=round(in_trades_value, 2),
+        active_trades_count=active_count,
+        max_open_trades=max_open_trades,
+        closed_trades_count=closed_count,
+        winning_trades_count=win_count,
+        losing_trades_count=loss_count,
+        win_rate_pct=win_rate_pct,
+        total_profit_abs=round(total_profit_abs, 2),
+        total_profit_pct=round(total_profit_pct, 2),
+        trades=live_trades,
+        updated_at=datetime.now(timezone.utc),
+    )
+
+
+@app.get("/api/v1/market/candles", response_model=MarketCandlesResponse)
+async def market_candles(
+    pair: str = "BTC/USDT",
+    timeframe: str = "4h",
+    limit: int = 120,
+) -> MarketCandlesResponse:
+    """Read-only получение актуальных спотовых свечей OKX для пар из whitelist."""
+    _, report = _load_safety_state()
+    if pair not in report.pair_whitelist:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Пара {pair} не входит в разрешённый whitelist.",
+        )
+    if timeframe not in OKX_BAR_MAP:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Неподдерживаемый таймфрейм: {timeframe}. Доступны: {', '.join(OKX_BAR_MAP)}.",
+        )
+    try:
+        data = await fetch_okx_candles(pair=pair, timeframe=timeframe, limit=limit)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Не удалось получить свечи OKX ({type(exc).__name__}).",
+        ) from exc
+    return MarketCandlesResponse(**data)

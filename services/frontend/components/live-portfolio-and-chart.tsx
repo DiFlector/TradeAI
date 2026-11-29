@@ -1,0 +1,618 @@
+"use client"
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useTheme } from "next-themes"
+import {
+  CandlestickSeries,
+  ColorType,
+  HistogramSeries,
+  LineStyle,
+  type IChartApi,
+  type IPriceLine,
+  type ISeriesApi,
+  type UTCTimestamp,
+  createChart,
+} from "lightweight-charts"
+import { Activity, Pause, Play, RefreshCw, TrendingUp, Wallet } from "lucide-react"
+
+import type { MarketCandlesResponse, PortfolioSummary } from "@/lib/api"
+
+const BASE_PATH = "/diflector/tradeai"
+const TIMEFRAMES = ["15m", "1h", "4h", "1d"] as const
+type Timeframe = (typeof TIMEFRAMES)[number]
+
+interface Props {
+  initialPortfolio: PortfolioSummary | null
+  pairWhitelist: string[]
+  autoRefreshSec?: number
+}
+
+function formatUsdt(val: number): string {
+  return `${val.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} USDT`
+}
+
+function formatSignedPct(val: number | null | undefined): string {
+  if (val === null || val === undefined || Number.isNaN(val)) return "—"
+  return `${val >= 0 ? "+" : ""}${val.toFixed(2)}%`
+}
+
+function formatPrice(val: number | null | undefined): string {
+  if (val === null || val === undefined || Number.isNaN(val)) return "—"
+  if (val >= 1000) return val.toFixed(2)
+  if (val >= 1) return val.toFixed(4)
+  return val.toFixed(5)
+}
+
+function formatTimeUtc(iso: string | null | undefined): string {
+  if (!iso) return "—"
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return "—"
+  return d.toISOString().slice(11, 19) + " UTC"
+}
+
+export function LivePortfolioAndChart({
+  initialPortfolio,
+  pairWhitelist,
+  autoRefreshSec = 15,
+}: Props) {
+  const { resolvedTheme } = useTheme()
+  const [portfolio, setPortfolio] = useState<PortfolioSummary | null>(initialPortfolio)
+
+  const defaultPair = useMemo(() => {
+    const openFirst = initialPortfolio?.trades.find((t) => t.is_open)?.pair
+    if (openFirst && pairWhitelist.includes(openFirst)) return openFirst
+    return pairWhitelist[0] || "BTC/USDT"
+  }, [initialPortfolio, pairWhitelist])
+
+  const [selectedPair, setSelectedPair] = useState<string>(defaultPair)
+  const [timeframe, setTimeframe] = useState<Timeframe>("4h")
+  const [candlesData, setCandlesData] = useState<MarketCandlesResponse | null>(null)
+  const [chartLoading, setChartLoading] = useState<boolean>(false)
+  const [chartError, setChartError] = useState<string | null>(null)
+  const [autoRefresh, setAutoRefresh] = useState<boolean>(true)
+  const [refreshing, setRefreshing] = useState<boolean>(false)
+
+  const chartContainerRef = useRef<HTMLDivElement | null>(null)
+  const chartApiRef = useRef<IChartApi | null>(null)
+  const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null)
+  const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null)
+  const entryLineRef = useRef<IPriceLine | null>(null)
+
+  const activePairs = useMemo(() => {
+    const s = new Set<string>()
+    for (const t of portfolio?.trades ?? []) {
+      if (t.is_open) s.add(t.pair)
+    }
+    return s
+  }, [portfolio])
+
+  const activeTradeForSelected = useMemo(
+    () => (portfolio?.trades ?? []).find((t) => t.is_open && t.pair === selectedPair) ?? null,
+    [portfolio, selectedPair],
+  )
+
+  const loadPortfolio = useCallback(async () => {
+    try {
+      const res = await fetch(`${BASE_PATH}/portfolio/summary`, { cache: "no-store" })
+      if (!res.ok) return
+      const data = (await res.json()) as PortfolioSummary
+      setPortfolio(data)
+    } catch {
+      // Сохраняем последнее валидное состояние
+    }
+  }, [])
+
+  const loadCandles = useCallback(
+    async (pair: string, tf: Timeframe, showSpinner: boolean) => {
+      if (showSpinner) setChartLoading(true)
+      try {
+        const qs = new URLSearchParams({ pair, timeframe: tf, limit: "120" })
+        const res = await fetch(`${BASE_PATH}/market/candles?${qs.toString()}`, {
+          cache: "no-store",
+        })
+        if (!res.ok) {
+          setChartError("Не удалось загрузить свечи OKX")
+          return
+        }
+        const data = (await res.json()) as MarketCandlesResponse
+        setCandlesData(data)
+        setChartError(null)
+      } catch {
+        setChartError("Ошибка сети при загрузке графика")
+      } finally {
+        if (showSpinner) setChartLoading(false)
+      }
+    },
+    [],
+  )
+
+  const handleManualRefresh = useCallback(async () => {
+    setRefreshing(true)
+    await Promise.all([loadPortfolio(), loadCandles(selectedPair, timeframe, false)])
+    setRefreshing(false)
+  }, [loadPortfolio, loadCandles, selectedPair, timeframe])
+
+  // Загрузка свечей при смене пары или таймфрейма
+  useEffect(() => {
+    void loadCandles(selectedPair, timeframe, true)
+  }, [selectedPair, timeframe, loadCandles])
+
+  // Периодическое автообновление в реальном времени
+  useEffect(() => {
+    if (!autoRefresh) return
+    const ms = Math.max(5, autoRefreshSec) * 1000
+    const timer = window.setInterval(() => {
+      void loadPortfolio()
+      void loadCandles(selectedPair, timeframe, false)
+    }, ms)
+    return () => window.clearInterval(timer)
+  }, [autoRefresh, autoRefreshSec, loadPortfolio, loadCandles, selectedPair, timeframe])
+
+  // Инициализация и пересоздание Canvas-графика при смене темы
+  useEffect(() => {
+    const container = chartContainerRef.current
+    if (!container) return
+
+    const isDark = resolvedTheme !== "light"
+    const chart = createChart(container, {
+      width: container.clientWidth,
+      height: 360,
+      layout: {
+        background: { type: ColorType.Solid, color: isDark ? "#0a0a0a" : "#ffffff" },
+        textColor: isDark ? "#a1a1aa" : "#52525b",
+        fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+        fontSize: 11,
+      },
+      grid: {
+        vertLines: { color: isDark ? "#1f1f23" : "#e4e4e7" },
+        horzLines: { color: isDark ? "#1f1f23" : "#e4e4e7" },
+      },
+      crosshair: {
+        vertLine: { color: isDark ? "#52525b" : "#a1a1aa", style: LineStyle.Dashed },
+        horzLine: { color: isDark ? "#52525b" : "#a1a1aa", style: LineStyle.Dashed },
+      },
+      rightPriceScale: {
+        borderColor: isDark ? "#27272a" : "#d4d4d8",
+      },
+      timeScale: {
+        borderColor: isDark ? "#27272a" : "#d4d4d8",
+        timeVisible: true,
+        secondsVisible: false,
+      },
+    })
+
+    const candleSeries = chart.addSeries(CandlestickSeries, {
+      upColor: "#10b981",
+      downColor: "#ef4444",
+      borderUpColor: "#10b981",
+      borderDownColor: "#ef4444",
+      wickUpColor: "#10b981",
+      wickDownColor: "#ef4444",
+    })
+
+    const volumeSeries = chart.addSeries(HistogramSeries, {
+      priceFormat: { type: "volume" },
+      priceScaleId: "",
+    })
+    volumeSeries.priceScale().applyOptions({
+      scaleMargins: { top: 0.82, bottom: 0 },
+    })
+
+    chartApiRef.current = chart
+    candleSeriesRef.current = candleSeries
+    volumeSeriesRef.current = volumeSeries
+    entryLineRef.current = null
+
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.contentRect.width > 0) {
+          chart.applyOptions({ width: Math.floor(entry.contentRect.width) })
+        }
+      }
+    })
+    ro.observe(container)
+
+    return () => {
+      ro.disconnect()
+      chart.remove()
+      chartApiRef.current = null
+      candleSeriesRef.current = null
+      volumeSeriesRef.current = null
+      entryLineRef.current = null
+    }
+  }, [resolvedTheme])
+
+  // Обновление данных свечей и линии входа активной сделки
+  useEffect(() => {
+    const candleSeries = candleSeriesRef.current
+    const volumeSeries = volumeSeriesRef.current
+    const chart = chartApiRef.current
+    if (!candleSeries || !volumeSeries || !chart || !candlesData) return
+
+    const cData = candlesData.candles.map((c) => ({
+      time: c.time as UTCTimestamp,
+      open: c.open,
+      high: c.high,
+      low: c.low,
+      close: c.close,
+    }))
+    const vData = candlesData.candles.map((c) => ({
+      time: c.time as UTCTimestamp,
+      value: c.volume,
+      color: c.close >= c.open ? "rgba(16, 185, 129, 0.25)" : "rgba(239, 68, 68, 0.25)",
+    }))
+
+    candleSeries.setData(cData)
+    volumeSeries.setData(vData)
+
+    if (entryLineRef.current) {
+      candleSeries.removePriceLine(entryLineRef.current)
+      entryLineRef.current = null
+    }
+    if (activeTradeForSelected) {
+      entryLineRef.current = candleSeries.createPriceLine({
+        price: activeTradeForSelected.open_rate,
+        color: "#f59e0b",
+        lineWidth: 1,
+        lineStyle: LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: `Вход #${activeTradeForSelected.id}`,
+      })
+    }
+
+    chart.timeScale().fitContent()
+  }, [candlesData, activeTradeForSelected])
+
+  const totalBal = portfolio?.total_balance ?? 1000
+  const freeBal = portfolio?.free_balance ?? 1000
+  const inTradesBal = portfolio?.in_trades_balance ?? 0
+  const freeSharePct = totalBal > 0 ? Math.min(100, Math.max(0, (freeBal / totalBal) * 100)) : 100
+  const inTradesSharePct = Math.max(0, 100 - freeSharePct)
+  const profitPct = portfolio?.total_profit_pct ?? 0
+  const profitAbs = portfolio?.total_profit_abs ?? 0
+  const profitPositive = profitAbs >= 0
+
+  return (
+    <div className="space-y-6">
+      {/* Секция 1: Единый баланс и виртуальные сделки (сразу под микросервисами) */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Wallet className="size-4 text-muted-foreground" />
+            <h2 className="text-base font-semibold">
+              Виртуальные сделки и баланс (Dry-Run · Spot)
+            </h2>
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-mono text-muted-foreground tabular-nums">
+              Обновлено: {formatTimeUtc(portfolio?.updated_at)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setAutoRefresh((v) => !v)}
+              className="inline-flex w-24 items-center justify-center gap-1.5 border bg-card px-2.5 py-1 text-xs font-medium hover:bg-muted"
+            >
+              {autoRefresh ? (
+                <>
+                  <Pause className="size-3" />
+                  Пауза
+                </>
+              ) : (
+                <>
+                  <Play className="size-3" />
+                  Авто
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleManualRefresh()}
+              disabled={refreshing}
+              className="inline-flex w-24 items-center justify-center gap-1.5 border bg-card px-2.5 py-1 text-xs font-medium hover:bg-muted disabled:opacity-50"
+            >
+              <RefreshCw className={`size-3 ${refreshing ? "animate-spin" : ""}`} />
+              {refreshing ? "Загрузка" : "Обновить"}
+            </button>
+          </div>
+        </div>
+
+        {/* Единый блок баланса */}
+        <div className="border bg-card p-5">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                Единый виртуальный баланс
+              </p>
+              <p className="mt-1 font-mono text-3xl font-semibold tabular-nums">
+                {formatUsdt(totalBal)}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                Старт: {formatUsdt(portfolio?.starting_balance ?? 1000)}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                В выигрыше
+              </p>
+              <p
+                className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
+                  profitPositive
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-destructive"
+                }`}
+              >
+                {formatSignedPct(profitPct)}
+              </p>
+              <p
+                className={`mt-0.5 font-mono text-xs tabular-nums ${
+                  profitPositive
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-destructive"
+                }`}
+              >
+                {profitAbs >= 0 ? "+" : ""}
+                {formatUsdt(profitAbs)}
+              </p>
+            </div>
+          </div>
+
+          {/* Полоса распределения: На балансе / В сделках */}
+          <div className="mt-4 space-y-1.5">
+            <div className="flex h-2 w-full overflow-hidden border bg-muted">
+              <div
+                className="bg-emerald-500/70 transition-all"
+                style={{ width: `${freeSharePct}%` }}
+                title={`На балансе: ${formatUsdt(freeBal)}`}
+              />
+              <div
+                className="bg-amber-500/80 transition-all"
+                style={{ width: `${inTradesSharePct}%` }}
+                title={`В сделках: ${formatUsdt(inTradesBal)}`}
+              />
+            </div>
+            <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums">
+              <span>На балансе: {freeSharePct.toFixed(1)}%</span>
+              <span>В сделках: {inTradesSharePct.toFixed(1)}%</span>
+            </div>
+          </div>
+
+          {/* 5 ключевых метрик */}
+          <div className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+              <p className="text-xs text-muted-foreground">На балансе</p>
+              <p className="mt-1 font-mono text-base font-semibold tabular-nums">
+                {formatUsdt(freeBal)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">В сделках</p>
+              <p className="mt-1 font-mono text-base font-semibold tabular-nums">
+                {formatUsdt(inTradesBal)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Активно сделок</p>
+              <p className="mt-1 font-mono text-base font-semibold tabular-nums">
+                {portfolio?.active_trades_count ?? 0} / {portfolio?.max_open_trades ?? 10}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Процент попадания</p>
+              <p className="mt-1 font-mono text-base font-semibold tabular-nums">
+                {portfolio?.win_rate_pct !== null && portfolio?.win_rate_pct !== undefined
+                  ? `${portfolio.win_rate_pct.toFixed(1)}%`
+                  : "—"}
+              </p>
+              <p className="text-[11px] text-muted-foreground tabular-nums">
+                Закрыто: {portfolio?.closed_trades_count ?? 0} ({portfolio?.winning_trades_count ?? 0}W /{" "}
+                {portfolio?.losing_trades_count ?? 0}L)
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">В выигрыше (%)</p>
+              <p
+                className={`mt-1 font-mono text-base font-semibold tabular-nums ${
+                  profitPositive
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-destructive"
+                }`}
+              >
+                {formatSignedPct(profitPct)}
+              </p>
+              <p className="text-[11px] text-muted-foreground tabular-nums">
+                {profitAbs >= 0 ? "+" : ""}
+                {profitAbs.toFixed(2)} USDT
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Таблица виртуальных сделок */}
+        <div className="overflow-x-auto border bg-card">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+              <tr>
+                <th className="px-4 py-2.5">ID / Пара</th>
+                <th className="px-4 py-2.5">Стратегия</th>
+                <th className="px-4 py-2.5">Статус</th>
+                <th className="px-4 py-2.5">Сумма</th>
+                <th className="px-4 py-2.5">Цена входа</th>
+                <th className="px-4 py-2.5">Текущая / Выход</th>
+                <th className="px-4 py-2.5">Прибыль</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {!portfolio || portfolio.trades.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="px-4 py-4 text-center text-xs text-muted-foreground"
+                  >
+                    Виртуальных сделок пока нет
+                  </td>
+                </tr>
+              ) : (
+                portfolio.trades.map((tr) => {
+                  const pct = tr.is_open
+                    ? tr.current_profit_pct
+                    : tr.close_profit !== null
+                      ? tr.close_profit * 100
+                      : null
+                  const abs = tr.is_open ? tr.current_profit_abs : tr.close_profit_abs
+                  const isPos = (pct ?? 0) >= 0
+                  const isSelected = tr.pair === selectedPair
+
+                  return (
+                    <tr
+                      key={tr.id}
+                      onClick={() => setSelectedPair(tr.pair)}
+                      className={`cursor-pointer transition-colors hover:bg-muted/50 ${
+                        isSelected ? "bg-muted/30" : ""
+                      }`}
+                      title="Нажмите, чтобы открыть пару на графике"
+                    >
+                      <td className="px-4 py-2.5 font-mono text-xs font-medium">
+                        #{tr.id} {tr.pair}
+                      </td>
+                      <td className="px-4 py-2.5 text-xs text-muted-foreground">
+                        {tr.strategy ?? "—"}
+                      </td>
+                      <td className="px-4 py-2.5 text-xs">
+                        <span
+                          className={`inline-block border px-2 py-0.5 font-medium ${
+                            tr.is_open
+                              ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                              : "border-border bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {tr.is_open ? "OPEN" : "CLOSED"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
+                        {tr.stake_amount.toFixed(2)} USDT
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
+                        {formatPrice(tr.open_rate)}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
+                        {tr.is_open
+                          ? formatPrice(tr.current_rate)
+                          : formatPrice(tr.close_rate)}
+                      </td>
+                      <td
+                        className={`px-4 py-2.5 font-mono text-xs font-medium tabular-nums ${
+                          pct === null
+                            ? "text-muted-foreground"
+                            : isPos
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-destructive"
+                        }`}
+                      >
+                        {formatSignedPct(pct)}
+                        {abs !== null && abs !== undefined
+                          ? ` (${abs >= 0 ? "+" : ""}${abs.toFixed(2)})`
+                          : ""}
+                      </td>
+                    </tr>
+                  )
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Секция 2: График в реальном времени (OKX Spot) */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="size-4 text-muted-foreground" />
+            <h2 className="text-base font-semibold">График в реальном времени (OKX Spot)</h2>
+            {candlesData?.last_price !== null && candlesData?.last_price !== undefined && (
+              <span className="ml-2 font-mono text-sm font-semibold tabular-nums">
+                {selectedPair}: {formatPrice(candlesData.last_price)}
+              </span>
+            )}
+            {candlesData?.change_24h_pct !== null &&
+              candlesData?.change_24h_pct !== undefined && (
+                <span
+                  className={`font-mono text-xs font-medium tabular-nums ${
+                    candlesData.change_24h_pct >= 0
+                      ? "text-emerald-600 dark:text-emerald-400"
+                      : "text-destructive"
+                  }`}
+                >
+                  {formatSignedPct(candlesData.change_24h_pct)} (24h)
+                </span>
+              )}
+          </div>
+
+          <div className="flex items-center gap-1">
+            {TIMEFRAMES.map((tf) => (
+              <button
+                key={tf}
+                type="button"
+                onClick={() => setTimeframe(tf)}
+                className={`w-11 border py-1 font-mono text-xs font-medium ${
+                  timeframe === tf
+                    ? "border-foreground bg-foreground text-background"
+                    : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {tf}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Селектор пар whitelist */}
+        <div className="flex flex-wrap gap-1.5">
+          {pairWhitelist.map((pair) => {
+            const shortName = pair.replace("/USDT", "")
+            const isSel = pair === selectedPair
+            const hasOpen = activePairs.has(pair)
+            return (
+              <button
+                key={pair}
+                type="button"
+                onClick={() => setSelectedPair(pair)}
+                className={`inline-flex w-20 items-center justify-center gap-1.5 border py-1 font-mono text-xs font-medium ${
+                  isSel
+                    ? "border-foreground bg-foreground text-background"
+                    : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {hasOpen && (
+                  <span
+                    className="inline-block size-1.5 bg-amber-500"
+                    title="Есть активная виртуальная сделка"
+                  />
+                )}
+                <span>{shortName}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="relative border bg-card">
+          {chartError ? (
+            <div className="flex h-[360px] items-center justify-center text-xs text-destructive">
+              {chartError}
+            </div>
+          ) : (
+            <div ref={chartContainerRef} className="h-[360px] w-full" />
+          )}
+          {chartLoading && (
+            <div className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 border bg-card/90 px-2.5 py-1 text-xs text-muted-foreground">
+              <Activity className="size-3 animate-pulse" />
+              Загрузка…
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}

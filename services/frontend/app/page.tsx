@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from "lucide-react"
 
+import { LivePortfolioAndChart } from "@/components/live-portfolio-and-chart"
 import {
   OperatorAuthBar,
   OperatorSettingsPanel,
@@ -15,10 +16,10 @@ import {
   getAuthStatus,
   getDataQualityReports,
   getExperiments,
+  getPortfolioSummary,
   getRiskEvents,
   getRuntimeSettings,
   getSystemStatus,
-  getTrades,
 } from "@/lib/api"
 
 export const dynamic = "force-dynamic"
@@ -27,6 +28,7 @@ function statusBadgeClass(status: string): string {
   switch (status) {
     case "healthy":
     case "ok":
+    case "completed":
     case "passed_research":
       return "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
     case "offline":
@@ -38,8 +40,17 @@ function statusBadgeClass(status: string): string {
   }
 }
 
-function formatMetricPct(val: unknown): string {
-  if (typeof val !== "number" || Number.isNaN(val)) return "—"
+function pickMetricNumber(metrics: Record<string, unknown> | undefined, keys: string[]): number | null {
+  if (!metrics) return null
+  for (const k of keys) {
+    const val = metrics[k]
+    if (typeof val === "number" && !Number.isNaN(val)) return val
+  }
+  return null
+}
+
+function formatMetricPct(val: number | null): string {
+  if (val === null) return "—"
   return `${val >= 0 ? "+" : ""}${val.toFixed(2)}%`
 }
 
@@ -47,16 +58,18 @@ export default async function HomePage() {
   const reqHeaders = await headers()
   const cookieHeader = reqHeaders.get("cookie") || ""
 
-  const [system, riskEvents, experiments, dqReports, trades, auth, runtimeSettings] =
+  const [system, riskEvents, experiments, dqReports, portfolio, auth, runtimeSettings] =
     await Promise.all([
       getSystemStatus(),
       getRiskEvents(),
       getExperiments(),
       getDataQualityReports(),
-      getTrades(),
+      getPortfolioSummary(),
       getAuthStatus(cookieHeader),
       getRuntimeSettings(),
     ])
+
+  const latestExperiments = experiments.slice(0, 5)
 
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-6 py-8">
@@ -106,11 +119,11 @@ export default async function HomePage() {
                 <span>Whitelist пар</span>
                 <Database className="size-4" />
               </div>
-              <p className="mt-2 font-mono text-xl font-semibold">
-                {system.pair_whitelist.join(", ") || "—"}
+              <p className="mt-2 font-mono text-sm font-semibold leading-snug">
+                {system.pair_whitelist.map((p) => p.replace("/USDT", "")).join(", ") || "—"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Только спотовые пары OKX
+                {system.pair_whitelist.length} спотовых пар OKX
               </p>
             </div>
 
@@ -131,14 +144,14 @@ export default async function HomePage() {
 
             <div className="border bg-card p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Эксперименты / Отчёты</span>
+                <span>Отчёты качества</span>
                 <FlaskConical className="size-4" />
               </div>
-              <p className="mt-2 text-xl font-semibold">
-                {experiments.length} / {dqReports.length}
+              <p className="mt-2 font-mono text-xl font-semibold tabular-nums">
+                {dqReports.length}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Сделок dry-run: {trades.length}
+                Проверок OHLCV в базе
               </p>
             </div>
           </section>
@@ -173,10 +186,93 @@ export default async function HomePage() {
             </div>
           </section>
 
+          {/* Виртуальные сделки, единый баланс и графики в реальном времени — сразу под микросервисами */}
+          <LivePortfolioAndChart
+            initialPortfolio={portfolio}
+            pairWhitelist={system.pair_whitelist}
+            autoRefreshSec={runtimeSettings?.auto_refresh_sec ?? 15}
+          />
+
           <section className="space-y-3">
-            <h2 className="text-base font-semibold">
-              Качество данных OHLCV (Этап 1)
-            </h2>
+            <h2 className="text-base font-semibold">Эксперименты и модели</h2>
+            <div className="overflow-x-auto border bg-card">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-2.5">Run ID</th>
+                    <th className="px-4 py-2.5">Стратегия / Модель</th>
+                    <th className="px-4 py-2.5">Чист. доходность</th>
+                    <th className="px-4 py-2.5">Max DD</th>
+                    <th className="px-4 py-2.5">Сделок</th>
+                    <th className="px-4 py-2.5">Статус</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {latestExperiments.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="px-4 py-4 text-center text-xs text-muted-foreground"
+                      >
+                        Экспериментов пока нет
+                      </td>
+                    </tr>
+                  ) : (
+                    latestExperiments.map((exp) => {
+                      const retPct = pickMetricNumber(exp.metrics, [
+                        "dev_return_pct",
+                        "net_return_pct",
+                        "holdout_est_pnl_pct",
+                      ])
+                      const ddPct = pickMetricNumber(exp.metrics, [
+                        "dev_dd_pct",
+                        "dev_max_dd_pct",
+                        "max_drawdown_pct",
+                      ])
+                      const tradesCount = pickMetricNumber(exp.metrics, [
+                        "dev_trades",
+                        "trades",
+                      ])
+
+                      return (
+                        <tr key={exp.id}>
+                          <td className="px-4 py-2.5 font-mono text-xs">
+                            <div>{exp.run_id}</div>
+                            <div className="text-muted-foreground">{exp.pair} · {exp.timeframe}</div>
+                          </td>
+                          <td className="px-4 py-2.5 text-xs">
+                            <div className="font-medium">{exp.strategy_name}</div>
+                            <div className="text-muted-foreground">
+                              {exp.model_name ?? "rule-based"}
+                            </div>
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
+                            {formatMetricPct(retPct)}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
+                            {ddPct !== null ? `${Math.abs(ddPct).toFixed(2)}%` : "—"}
+                          </td>
+                          <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
+                            {tradesCount !== null ? tradesCount : "—"}
+                          </td>
+                          <td className="px-4 py-2.5 text-xs">
+                            <span
+                              className={`border px-2 py-0.5 font-medium ${statusBadgeClass(exp.status)}`}
+                            >
+                              {exp.status}
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-base font-semibold">Качество данных OHLCV</h2>
             <div className="overflow-x-auto border bg-card">
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
@@ -204,10 +300,10 @@ export default async function HomePage() {
                         <td className="px-4 py-2.5 font-mono text-xs">
                           {r.exchange.toUpperCase()} {r.pair} ({r.timeframe})
                         </td>
-                        <td className="px-4 py-2.5 font-mono text-xs">
+                        <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
                           {r.row_count}
                         </td>
-                        <td className="px-4 py-2.5 font-mono text-xs">
+                        <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
                           {r.missing_candles} / {r.duplicate_candles} / {r.invalid_ohlcv_rows}
                         </td>
                         <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">
@@ -219,124 +315,6 @@ export default async function HomePage() {
                           >
                             {r.passed ? "PASS" : "FAIL"}
                           </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-semibold">
-              Эксперименты и модели (Этапы 2–3)
-            </h2>
-            <div className="overflow-x-auto border bg-card">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2.5">Run ID / Этап</th>
-                    <th className="px-4 py-2.5">Стратегия / Модель</th>
-                    <th className="px-4 py-2.5">Чист. доходность</th>
-                    <th className="px-4 py-2.5">Max DD</th>
-                    <th className="px-4 py-2.5">Сделок</th>
-                    <th className="px-4 py-2.5">Статус</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {experiments.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="px-4 py-4 text-center text-xs text-muted-foreground"
-                      >
-                        Экспериментов пока нет
-                      </td>
-                    </tr>
-                  ) : (
-                    experiments.map((exp) => (
-                      <tr key={exp.id}>
-                        <td className="px-4 py-2.5 font-mono text-xs">
-                          <div>{exp.run_id}</div>
-                          <div className="text-muted-foreground">{exp.stage}</div>
-                        </td>
-                        <td className="px-4 py-2.5 text-xs">
-                          <div className="font-medium">{exp.strategy_name}</div>
-                          <div className="text-muted-foreground">
-                            {exp.model_name ?? "rule-based"}
-                          </div>
-                        </td>
-                        <td className="px-4 py-2.5 font-mono text-xs">
-                          {formatMetricPct(exp.metrics?.net_return_pct)}
-                        </td>
-                        <td className="px-4 py-2.5 font-mono text-xs">
-                          {formatMetricPct(exp.metrics?.max_drawdown_pct)}
-                        </td>
-                        <td className="px-4 py-2.5 font-mono text-xs">
-                          {typeof exp.metrics?.trades === "number"
-                            ? exp.metrics.trades
-                            : "—"}
-                        </td>
-                        <td className="px-4 py-2.5 text-xs">
-                          <span
-                            className={`border px-2 py-0.5 font-medium ${statusBadgeClass(exp.status)}`}
-                          >
-                            {exp.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-semibold">
-              Виртуальные сделки Dry-Run (схема freqtrade · RO)
-            </h2>
-            <div className="overflow-x-auto border bg-card">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2.5">ID / Пара</th>
-                    <th className="px-4 py-2.5">Стратегия</th>
-                    <th className="px-4 py-2.5">Статус</th>
-                    <th className="px-4 py-2.5">Цена входа</th>
-                    <th className="px-4 py-2.5">Прибыль</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {trades.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={5}
-                        className="px-4 py-4 text-center text-xs text-muted-foreground"
-                      >
-                        Виртуальных сделок пока нет
-                      </td>
-                    </tr>
-                  ) : (
-                    trades.map((tr) => (
-                      <tr key={tr.id}>
-                        <td className="px-4 py-2.5 font-mono text-xs">
-                          #{tr.id} {tr.pair}
-                        </td>
-                        <td className="px-4 py-2.5 text-xs">
-                          {tr.strategy ?? "—"}
-                        </td>
-                        <td className="px-4 py-2.5 text-xs">
-                          {tr.is_open ? "OPEN" : "CLOSED"}
-                        </td>
-                        <td className="px-4 py-2.5 font-mono text-xs">
-                          {tr.open_rate.toFixed(2)}
-                        </td>
-                        <td className="px-4 py-2.5 font-mono text-xs">
-                          {tr.close_profit !== null
-                            ? `${(tr.close_profit * 100).toFixed(2)}%`
-                            : "—"}
                         </td>
                       </tr>
                     ))

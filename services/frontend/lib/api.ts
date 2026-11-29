@@ -60,6 +60,48 @@ export interface TradeRecord {
   close_date: string | null
 }
 
+export interface LiveTradeItem extends TradeRecord {
+  current_rate: number | null
+  current_profit_pct: number | null
+  current_profit_abs: number | null
+}
+
+export interface PortfolioSummary {
+  stake_currency: string
+  starting_balance: number
+  total_balance: number
+  free_balance: number
+  in_trades_balance: number
+  active_trades_count: number
+  max_open_trades: number
+  closed_trades_count: number
+  winning_trades_count: number
+  losing_trades_count: number
+  win_rate_pct: number | null
+  total_profit_abs: number
+  total_profit_pct: number
+  trades: LiveTradeItem[]
+  updated_at: string
+}
+
+export interface CandleItem {
+  time: number
+  open: number
+  high: number
+  low: number
+  close: number
+  volume: number
+}
+
+export interface MarketCandlesResponse {
+  pair: string
+  timeframe: string
+  last_price: number | null
+  change_24h_pct: number | null
+  candles: CandleItem[]
+  updated_at: string
+}
+
 export interface DataQualityReportItem {
   id: number
   exchange: string
@@ -120,7 +162,7 @@ export async function getRiskEvents(): Promise<RiskEventItem[]> {
 }
 
 export async function getExperiments(): Promise<ExperimentItem[]> {
-  return (await fetchBackend<ExperimentItem[]>("/api/v1/experiments?limit=20")) ?? []
+  return (await fetchBackend<ExperimentItem[]>("/api/v1/experiments?limit=5")) ?? []
 }
 
 export async function getDataQualityReports(): Promise<DataQualityReportItem[]> {
@@ -129,6 +171,10 @@ export async function getDataQualityReports(): Promise<DataQualityReportItem[]> 
 
 export async function getTrades(): Promise<TradeRecord[]> {
   return (await fetchBackend<TradeRecord[]>("/api/v1/trades?limit=20")) ?? []
+}
+
+export async function getPortfolioSummary(): Promise<PortfolioSummary | null> {
+  return fetchBackend<PortfolioSummary>("/api/v1/portfolio/summary")
 }
 
 export async function getAuthStatus(cookieHeader?: string): Promise<AuthStatusResponse> {

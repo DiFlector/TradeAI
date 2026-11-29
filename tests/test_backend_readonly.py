@@ -79,3 +79,27 @@ def test_login_remember_me_sets_persistent_cookie(monkeypatch) -> None:
     session_hdr = r_session.headers.get("set-cookie", "")
     assert "Max-Age=" not in session_hdr
     assert "HttpOnly" in session_hdr
+
+
+def test_market_candles_rejects_non_whitelist_pair_and_bad_timeframe(monkeypatch) -> None:
+    from tradeai_backend import main as main_module
+    from tradeai_shared.config_guard import SafetyReport
+
+    fake_report = SafetyReport(
+        ok=True,
+        environment="dry_run",
+        dry_run=True,
+        trading_mode="spot",
+        exchange_name="okx",
+        pair_whitelist=["BTC/USDT", "ETH/USDT"],
+        live_keys_present=False,
+        errors=[],
+    )
+    monkeypatch.setattr(main_module, "_load_safety_state", lambda: ({}, fake_report))
+    client = TestClient(app)
+
+    r_bad_pair = client.get("/api/v1/market/candles", params={"pair": "UNKNOWN/USDT", "timeframe": "4h"})
+    assert r_bad_pair.status_code == 400
+
+    r_bad_tf = client.get("/api/v1/market/candles", params={"pair": "BTC/USDT", "timeframe": "1m"})
+    assert r_bad_tf.status_code == 400
