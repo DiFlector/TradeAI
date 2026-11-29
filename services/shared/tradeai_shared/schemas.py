@@ -138,6 +138,20 @@ class MarketCandlesResponse(BaseModel):
     updated_at: datetime
 
 
+class MarketPulseItem(BaseModel):
+    pair: str
+    last_price: float | None = None
+    change_pct: float | None = None
+    momentum_score: int = Field(default=0, ge=-5, le=5)
+    window_candles: int = 8
+
+
+class MarketPulseResponse(BaseModel):
+    timeframe: str
+    items: list[MarketPulseItem] = Field(default_factory=list)
+    updated_at: datetime
+
+
 class LiveTradeItem(TradeRecord):
     current_rate: float | None = None
     current_profit_pct: float | None = None

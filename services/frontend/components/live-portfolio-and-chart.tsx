@@ -15,7 +15,12 @@ import {
 } from "lightweight-charts"
 import { Activity, Pause, Play, RefreshCw, TrendingUp, Wallet } from "lucide-react"
 
-import type { MarketCandlesResponse, PortfolioSummary } from "@/lib/api"
+import type {
+  MarketCandlesResponse,
+  MarketPulseItem,
+  MarketPulseResponse,
+  PortfolioSummary,
+} from "@/lib/api"
 
 const BASE_PATH = "/diflector/tradeai"
 const TIMEFRAMES = ["15m", "1h", "4h", "1d"] as const
@@ -83,6 +88,23 @@ function formatTimeMsk(iso: string | null | undefined): string {
   return `${MSK_TIME_FMT.format(d)} МСК`
 }
 
+function momentumButtonStyle(score: number): React.CSSProperties | undefined {
+  if (score === 0) return undefined
+  const level = Math.min(5, Math.abs(score)) / 5
+  const bgAlpha = 0.08 + level * 0.24 // от 0.128 до 0.32
+  const borderAlpha = 0.28 + level * 0.47 // от 0.374 до 0.75
+  if (score > 0) {
+    return {
+      backgroundColor: `rgba(16, 185, 129, ${bgAlpha.toFixed(3)})`,
+      borderColor: `rgba(16, 185, 129, ${borderAlpha.toFixed(3)})`,
+    }
+  }
+  return {
+    backgroundColor: `rgba(239, 68, 68, ${bgAlpha.toFixed(3)})`,
+    borderColor: `rgba(239, 68, 68, ${borderAlpha.toFixed(3)})`,
+  }
+}
+
 export function LivePortfolioAndChart({
   initialPortfolio,
   pairWhitelist,
@@ -100,6 +122,7 @@ export function LivePortfolioAndChart({
   const [selectedPair, setSelectedPair] = useState<string>(defaultPair)
   const [timeframe, setTimeframe] = useState<Timeframe>("4h")
   const [candlesData, setCandlesData] = useState<MarketCandlesResponse | null>(null)
+  const [pulseMap, setPulseMap] = useState<Record<string, MarketPulseItem>>({})
   const [chartLoading, setChartLoading] = useState<boolean>(false)
   const [chartError, setChartError] = useState<string | null>(null)
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true)
@@ -159,16 +182,43 @@ export function LivePortfolioAndChart({
     [],
   )
 
+  const loadPulse = useCallback(async (tf: Timeframe) => {
+    try {
+      const qs = new URLSearchParams({ timeframe: tf })
+      const res = await fetch(`${BASE_PATH}/market/pulse?${qs.toString()}`, {
+        cache: "no-store",
+      })
+      if (!res.ok) return
+      const data = (await res.json()) as MarketPulseResponse
+      const next: Record<string, MarketPulseItem> = {}
+      for (const item of data.items) {
+        next[item.pair] = item
+      }
+      setPulseMap(next)
+    } catch {
+      // Сохраняем последнее валидное состояние
+    }
+  }, [])
+
   const handleManualRefresh = useCallback(async () => {
     setRefreshing(true)
-    await Promise.all([loadPortfolio(), loadCandles(selectedPair, timeframe, false)])
+    await Promise.all([
+      loadPortfolio(),
+      loadCandles(selectedPair, timeframe, false),
+      loadPulse(timeframe),
+    ])
     setRefreshing(false)
-  }, [loadPortfolio, loadCandles, selectedPair, timeframe])
+  }, [loadPortfolio, loadCandles, loadPulse, selectedPair, timeframe])
 
   // Загрузка свечей при смене пары или таймфрейма
   useEffect(() => {
     void loadCandles(selectedPair, timeframe, true)
   }, [selectedPair, timeframe, loadCandles])
+
+  // Загрузка импульса всех пар при смене таймфрейма
+  useEffect(() => {
+    void loadPulse(timeframe)
+  }, [timeframe, loadPulse])
 
   // Периодическое автообновление в реальном времени
   useEffect(() => {
@@ -177,9 +227,10 @@ export function LivePortfolioAndChart({
     const timer = window.setInterval(() => {
       void loadPortfolio()
       void loadCandles(selectedPair, timeframe, false)
+      void loadPulse(timeframe)
     }, ms)
     return () => window.clearInterval(timer)
-  }, [autoRefresh, autoRefreshSec, loadPortfolio, loadCandles, selectedPair, timeframe])
+  }, [autoRefresh, autoRefreshSec, loadPortfolio, loadCandles, loadPulse, selectedPair, timeframe])
 
   // Инициализация и пересоздание Canvas-графика при смене темы
   useEffect(() => {
@@ -607,30 +658,50 @@ export function LivePortfolioAndChart({
           </div>
         </div>
 
-        {/* Селектор пар whitelist */}
+        {/* Селектор пар whitelist с накопительной цветовой индикацией импульса (точка 0 = серый) */}
         <div className="flex flex-wrap gap-1.5">
           {pairWhitelist.map((pair) => {
             const shortName = pair.replace("/USDT", "")
             const isSel = pair === selectedPair
             const hasOpen = activePairs.has(pair)
+            const pulse = pulseMap[pair]
+            const score = pulse?.momentum_score ?? 0
+            const changePct = pulse?.change_pct ?? null
+            const colorStyle = momentumButtonStyle(score)
+            const pctClass =
+              score > 0
+                ? "text-emerald-700 dark:text-emerald-300"
+                : score < 0
+                  ? "text-red-700 dark:text-red-300"
+                  : "text-muted-foreground"
+
             return (
               <button
                 key={pair}
                 type="button"
                 onClick={() => setSelectedPair(pair)}
-                className={`inline-flex w-20 items-center justify-center gap-1.5 border py-1 font-mono text-xs font-medium ${
+                style={colorStyle}
+                title={`Импульс за ${pulse?.window_candles ?? 8} свечей (${timeframe}): ${score > 0 ? `+${score}` : score} / ±5`}
+                className={`inline-flex w-[92px] flex-col items-center justify-center border px-1.5 py-1.5 font-mono text-xs transition-colors ${
+                  score === 0 ? "bg-card hover:bg-muted" : "hover:brightness-105"
+                } ${
                   isSel
-                    ? "border-foreground bg-foreground text-background"
-                    : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "ring-2 ring-foreground font-semibold text-foreground"
+                    : "font-medium text-foreground/90"
                 }`}
               >
-                {hasOpen && (
-                  <span
-                    className="inline-block size-1.5 bg-amber-500"
-                    title="Есть активная виртуальная сделка"
-                  />
-                )}
-                <span>{shortName}</span>
+                <span className="inline-flex items-center gap-1">
+                  {hasOpen && (
+                    <span
+                      className="inline-block size-1.5 bg-amber-500"
+                      title="Есть активная виртуальная сделка"
+                    />
+                  )}
+                  <span>{shortName}</span>
+                </span>
+                <span className={`mt-0.5 text-[10px] leading-none tabular-nums ${pctClass}`}>
+                  {changePct !== null ? `${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%` : "—"}
+                </span>
               </button>
             )
           })}

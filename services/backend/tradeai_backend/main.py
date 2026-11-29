@@ -24,6 +24,7 @@ from tradeai_backend.clients.freqtrade_ro import (
     fetch_freqtrade_balance,
     fetch_freqtrade_open_trades,
     fetch_okx_candles,
+    fetch_okx_market_pulse,
     ping_freqtrade,
 )
 from tradeai_backend.config import settings
@@ -41,6 +42,7 @@ from tradeai_shared.schemas import (
     LiveTradeItem,
     LoginRequest,
     MarketCandlesResponse,
+    MarketPulseResponse,
     PortfolioSummaryResponse,
     RiskEventItem,
     RuntimeSettingsResponse,
@@ -687,3 +689,16 @@ async def market_candles(
             detail=f"Не удалось получить свечи OKX ({type(exc).__name__}).",
         ) from exc
     return MarketCandlesResponse(**data)
+
+
+@app.get("/api/v1/market/pulse", response_model=MarketPulseResponse)
+async def market_pulse(timeframe: str = "4h") -> MarketPulseResponse:
+    """Read-only накопительный импульс и % изменения по всем парам whitelist."""
+    _, report = _load_safety_state()
+    if timeframe not in OKX_BAR_MAP:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Неподдерживаемый таймфрейм: {timeframe}. Доступны: {', '.join(OKX_BAR_MAP)}.",
+        )
+    data = await fetch_okx_market_pulse(pairs=report.pair_whitelist, timeframe=timeframe)
+    return MarketPulseResponse(**data)

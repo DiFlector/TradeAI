@@ -103,3 +103,28 @@ def test_market_candles_rejects_non_whitelist_pair_and_bad_timeframe(monkeypatch
 
     r_bad_tf = client.get("/api/v1/market/candles", params={"pair": "BTC/USDT", "timeframe": "1m"})
     assert r_bad_tf.status_code == 400
+
+
+def test_candle_momentum_score_accumulates_through_zero() -> None:
+    from tradeai_backend.clients.freqtrade_ro import compute_candle_momentum_score
+
+    # 3 зелёных свечи -> +3
+    up3 = [{"open": 100.0, "close": 101.0}] * 3
+    score, chg = compute_candle_momentum_score(up3, window=8)
+    assert score == 3
+    assert chg == 1.0
+
+    # 3 зелёных + 3 красных -> вернулись точно в 0 (дефолтный серый)
+    back_to_zero = [{"open": 100.0, "close": 101.0}] * 3 + [{"open": 101.0, "close": 100.0}] * 3
+    score_z, _ = compute_candle_momentum_score(back_to_zero, window=8)
+    assert score_z == 0
+
+    # 2 зелёных + 5 красных -> погасили +2 до 0 и накопили -3
+    into_red = [{"open": 100.0, "close": 101.0}] * 2 + [{"open": 101.0, "close": 99.0}] * 5
+    score_r, _ = compute_candle_momentum_score(into_red, window=8)
+    assert score_r == -3
+
+    # Флэт (±0.05%) -> остаётся 0
+    flat = [{"open": 100.0, "close": 100.04}, {"open": 100.04, "close": 100.0}]
+    score_f, _ = compute_candle_momentum_score(flat, window=8)
+    assert score_f == 0

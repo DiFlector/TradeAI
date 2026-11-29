@@ -102,6 +102,20 @@ export interface MarketCandlesResponse {
   updated_at: string
 }
 
+export interface MarketPulseItem {
+  pair: string
+  last_price: number | null
+  change_pct: number | null
+  momentum_score: number
+  window_candles: number
+}
+
+export interface MarketPulseResponse {
+  timeframe: string
+  items: MarketPulseItem[]
+  updated_at: string
+}
+
 export interface DataQualityReportItem {
   id: number
   exchange: string

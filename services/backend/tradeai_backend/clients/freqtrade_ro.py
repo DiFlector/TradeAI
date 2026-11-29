@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from datetime import datetime, timezone
 from typing import Any
@@ -17,6 +18,8 @@ OKX_BAR_MAP: dict[str, str] = {
 
 _CANDLES_CACHE: dict[tuple[str, str, int], tuple[float, dict[str, Any]]] = {}
 _CANDLES_CACHE_TTL_SECS = 10.0
+_PULSE_CACHE: dict[tuple[tuple[str, ...], str], tuple[float, dict[str, Any]]] = {}
+_PULSE_CACHE_TTL_SECS = 15.0
 
 
 def _ft_auth() -> tuple[str, str] | None:
@@ -124,4 +127,103 @@ async def fetch_okx_candles(pair: str, timeframe: str, limit: int = 120) -> dict
         "updated_at": datetime.now(timezone.utc),
     }
     _CANDLES_CACHE[cache_key] = (now_mono, result)
+    return result
+
+
+def compute_candle_momentum_score(
+    candles: list[dict[str, Any]],
+    *,
+    window: int = 8,
+    flat_threshold_pct: float = 0.001,
+    max_score: int = 5,
+) -> tuple[int, float | None]:
+    """
+    Накопительный импульс по последним `window` свечам с точкой 0 (нейтральный серый):
+    - свеча вверх (> +0.10%) прибавляет +1 (сначала выводит красный в 0, затем копит зелёный);
+    - свеча вниз (< -0.10%) вычитает -1 (сначала выводит зелёный в 0, затем копит красный);
+    - свеча в пределах ±0.10% (флэт) не меняет цвет.
+    Возвращает (momentum_score in [-max_score, +max_score], change_pct за окно).
+    """
+    if not candles:
+        return 0, None
+    recent = candles[-window:]
+    score = 0
+    for c in recent:
+        op = float(c["open"])
+        cl = float(c["close"])
+        if op <= 0:
+            continue
+        ret = (cl - op) / op
+        if ret > flat_threshold_pct:
+            score = min(max_score, score + 1)
+        elif ret < -flat_threshold_pct:
+            score = max(-max_score, score - 1)
+
+    first_open = float(recent[0]["open"])
+    last_close = float(recent[-1]["close"])
+    change_pct = round(((last_close - first_open) / first_open) * 100.0, 2) if first_open > 0 else None
+    return score, change_pct
+
+
+async def fetch_okx_market_pulse(
+    pairs: list[str], timeframe: str = "4h", window: int = 8
+) -> dict[str, Any]:
+    """Параллельно получает короткий срез свечей OKX и считает накопительный импульс для всех пар."""
+    bar = OKX_BAR_MAP.get(timeframe)
+    if bar is None:
+        raise ValueError(f"Unsupported timeframe: {timeframe}")
+
+    cache_key = (tuple(pairs), timeframe)
+    now_mono = time.monotonic()
+    cached = _PULSE_CACHE.get(cache_key)
+    if cached and (now_mono - cached[0]) < _PULSE_CACHE_TTL_SECS:
+        return cached[1]
+
+    url = "https://www.okx.com/api/v5/market/candles"
+
+    async def _one(client: httpx.AsyncClient, pair: str) -> dict[str, Any]:
+        try:
+            resp = await client.get(
+                url,
+                params={"instId": pair.replace("/", "-"), "bar": bar, "limit": str(window + 2)},
+            )
+            resp.raise_for_status()
+            raw_rows = resp.json().get("data") or []
+            candles = [
+                {
+                    "time": int(r[0]) // 1000,
+                    "open": float(r[1]),
+                    "close": float(r[4]),
+                }
+                for r in raw_rows
+                if len(r) >= 5
+            ]
+            candles.sort(key=lambda c: c["time"])
+            score, change_pct = compute_candle_momentum_score(candles, window=window)
+            last_price = candles[-1]["close"] if candles else None
+            return {
+                "pair": pair,
+                "last_price": last_price,
+                "change_pct": change_pct,
+                "momentum_score": score,
+                "window_candles": window,
+            }
+        except Exception:
+            return {
+                "pair": pair,
+                "last_price": None,
+                "change_pct": None,
+                "momentum_score": 0,
+                "window_candles": window,
+            }
+
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        items = await asyncio.gather(*[_one(client, p) for p in pairs])
+
+    result = {
+        "timeframe": timeframe,
+        "items": list(items),
+        "updated_at": datetime.now(timezone.utc),
+    }
+    _PULSE_CACHE[cache_key] = (now_mono, result)
     return result
