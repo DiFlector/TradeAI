@@ -83,9 +83,6 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
   return (
     <div className="relative">
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center border bg-muted px-3 py-1 text-xs font-medium">
-          ТОЛЬКО ПРОСМОТР
-        </span>
         <Button
           type="button"
           variant="outline"
