@@ -140,6 +140,7 @@ export function LivePortfolioAndChart({
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null)
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null)
   const entryLineRef = useRef<IPriceLine | null>(null)
+  const lastFittedKeyRef = useRef<string | null>(null)
 
   const activePairs = useMemo(() => {
     const s = new Set<string>()
@@ -400,15 +401,20 @@ export function LivePortfolioAndChart({
       candleSeriesRef.current = null
       volumeSeriesRef.current = null
       entryLineRef.current = null
+      lastFittedKeyRef.current = null
     }
   }, [resolvedTheme])
 
-  // Обновление данных свечей и линии входа активной сделки
+  // Обновление данных свечей и линии входа активной сделки (без сброса зума пользователя)
   useEffect(() => {
     const candleSeries = candleSeriesRef.current
     const volumeSeries = volumeSeriesRef.current
     const chart = chartApiRef.current
     if (!candleSeries || !volumeSeries || !chart || !candlesData) return
+
+    const viewKey = `${candlesData.pair}:${candlesData.timeframe}`
+    const isSameView = lastFittedKeyRef.current === viewKey
+    const savedRange = isSameView ? chart.timeScale().getVisibleLogicalRange() : null
 
     const cData = candlesData.candles.map((c) => ({
       time: c.time as UTCTimestamp,
@@ -441,7 +447,12 @@ export function LivePortfolioAndChart({
       })
     }
 
-    chart.timeScale().fitContent()
+    if (isSameView && savedRange) {
+      chart.timeScale().setVisibleLogicalRange(savedRange)
+    } else {
+      chart.timeScale().fitContent()
+      lastFittedKeyRef.current = viewKey
+    }
   }, [candlesData, activeTradeForSelected])
 
   const totalBal = portfolio?.total_balance ?? 1000
