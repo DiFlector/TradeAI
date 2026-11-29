@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "bot_name": "tradeai-research-basket20",
+  "trading_mode": "spot",
+  "dry_run": true,
+  "dry_run_wallet": 1000,
+  "stake_currency": "USDT",
+  "stake_amount": 100,
+  "tradable_balance_ratio": 0.99,
+  "max_open_trades": 10,
+  "timeframe": "4h",
+  "fee": 0.001,
+  "entry_pricing": {
+    "price_side": "same",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "same",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exchange": {
+    "name": "okx",
+    "key": "",
+    "secret": "",
+    "password": "",
+    "pair_whitelist": [
+      "BTC/USDT", "ETH/USDT", "SOL/USDT", "XRP/USDT", "DOGE/USDT",
+      "ADA/USDT", "LINK/USDT", "AVAX/USDT", "LTC/USDT", "SUI/USDT",
+      "NEAR/USDT", "TRX/USDT", "OP/USDT", "UNI/USDT", "BNB/USDT",
+      "DOT/USDT", "FIL/USDT", "BCH/USDT", "XLM/USDT", "ICP/USDT"
+    ],
+    "pair_blacklist": []
+  },
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ],
+  "api_server": {
+    "enabled": false,
+    "listen_ip_address": "127.0.0.1",
+    "listen_port": 8080,
+    "username": "research",
+    "password": "research_disabled",
+    "jwt_secret_key": "research_disabled_jwt_secret_key_32_chars"
+  },
+  "force_entry_enable": false
+}
