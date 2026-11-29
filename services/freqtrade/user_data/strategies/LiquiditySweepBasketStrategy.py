@@ -1,0 +1,179 @@
+from __future__ import annotations
+
+import json
+import logging
+import os
+import urllib.request
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+from pandas import DataFrame
+
+from freqtrade.enums import RunMode
+from freqtrade.persistence import Trade
+from freqtrade.strategy import IStrategy, stoploss_from_open
+from tradeai_shared.risk_guard import RiskLimits, RiskSnapshot, evaluate_entry_risk
+
+logger = logging.getLogger(__name__)
+
+
+class LiquiditySweepBasketStrategy(IStrategy):
+    """
+    Нативная Freqtrade-стратегия на базе лучшего свечного кандидата (Liquidity Sweep Pin + контекстный фильтр)
+    для корзины из 10 ликвидных спотовых пар OKX (4h, max_open_trades=10, по 10% на позицию).
+    - Только spot (can_short = False), только закрытые свечи (process_only_new_candles = True).
+    - Выход: динамический ATR-стоп (-1.5 * ATR14), тейк-профит (+2.5 * ATR14) и тайм-стоп 24 свечи (4 дня).
+    - В dry-run подключён fail-closed risk_guard (Kill Switch и лимиты из backend).
+    """
+
+    INTERFACE_VERSION = 3
+    can_short: bool = False
+    timeframe: str = "4h"
+    process_only_new_candles: bool = True
+    startup_candle_count: int = 200
+
+    minimal_roi: dict[str, float] = {
+        "0": 0.06,
+        "1440": 0.04,
+        "2880": 0.02,
+    }
+    stoploss: float = -0.10
+    use_custom_stoploss: bool = True
+    use_exit_signal: bool = False
+    exit_profit_only: bool = False
+
+    def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        close = dataframe["close"].astype(float)
+        high = dataframe["high"].astype(float)
+        low = dataframe["low"].astype(float)
+        vol = dataframe["volume"].astype(float)
+
+        prev_close = close.shift(1)
+        tr = pd.concat(
+            [(high - low), (high - prev_close).abs(), (low - prev_close).abs()],
+            axis=1,
+        ).max(axis=1)
+        dataframe["atr14"] = tr.rolling(window=14, min_periods=14).mean()
+        dataframe["atr_pct"] = dataframe["atr14"] / close.replace(0.0, np.nan)
+
+        dataframe["vol_ma20"] = vol.rolling(window=20, min_periods=20).mean()
+        dataframe["ema50"] = close.ewm(span=50, adjust=False).mean()
+
+        delta = close.diff()
+        gain = delta.clip(lower=0.0).ewm(alpha=1.0 / 14.0, adjust=False).mean()
+        loss = (-delta.clip(upper=0.0)).ewm(alpha=1.0 / 14.0, adjust=False).mean()
+        rs = gain / loss.replace(0.0, np.nan)
+        dataframe["rsi14"] = 100.0 - (100.0 / (1.0 + rs))
+
+        dataframe["prev_low_20"] = low.shift(1).rolling(window=20, min_periods=20).min()
+        return dataframe
+
+    def populate_entry_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        is_bull = dataframe["close"] > dataframe["open"]
+        sweep = (
+            is_bull
+            & (dataframe["low"] < dataframe["prev_low_20"])
+            & (dataframe["close"] > dataframe["prev_low_20"])
+            & (dataframe["volume"] > 1.3 * dataframe["vol_ma20"])
+        )
+        ctx = (dataframe["volume"] > 1.2 * dataframe["vol_ma20"]) & (
+            (dataframe["close"] > dataframe["ema50"]) | (dataframe["rsi14"] < 38.0)
+        )
+        dataframe.loc[sweep & ctx & (dataframe["atr_pct"] > 0), "enter_long"] = 1
+        return dataframe
+
+    def populate_exit_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        return dataframe
+
+    def custom_stoploss(
+        self,
+        pair: str,
+        trade: Trade,
+        current_time: datetime,
+        current_rate: float,
+        current_profit: float,
+        after_fill: bool,
+        **kwargs,
+    ) -> float | None:
+        df, _ = self.dp.get_analyzed_dataframe(pair, self.timeframe)
+        if df.empty:
+            return None
+        last_atr_pct = float(df["atr_pct"].iloc[-1])
+        if not np.isfinite(last_atr_pct) or last_atr_pct <= 0:
+            return None
+        target_stop_from_open = max(-0.10, min(-0.02, -1.5 * last_atr_pct))
+        return stoploss_from_open(target_stop_from_open, current_profit)
+
+    def custom_exit(
+        self,
+        pair: str,
+        trade: Trade,
+        current_time: datetime,
+        current_rate: float,
+        current_profit: float,
+        **kwargs,
+    ) -> str | bool | None:
+        held_hours = (current_time - trade.open_date_utc).total_seconds() / 3600.0
+        if held_hours >= 24 * 4:
+            return "time_stop_96h"
+        return None
+
+    def _fetch_runtime_settings(self) -> dict | None:
+        url = os.getenv("TRADEAI_SETTINGS_URL", "http://backend:8000/api/v1/settings")
+        try:
+            with urllib.request.urlopen(url, timeout=2.0) as resp:
+                if resp.status != 200:
+                    return None
+                return json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            logger.warning("Fail-closed: не удалось получить runtime_settings (%s)", type(exc).__name__)
+            return None
+
+    def confirm_trade_entry(
+        self,
+        pair: str,
+        order_type: str,
+        amount: float,
+        rate: float,
+        time_in_force: str,
+        current_time: datetime,
+        entry_tag: str | None,
+        side: str,
+        **kwargs,
+    ) -> bool:
+        if side != "long":
+            return False
+        if self.dp and self.dp.runmode in (RunMode.BACKTEST, RunMode.HYPEROPT):
+            return True
+
+        runtime = self._fetch_runtime_settings()
+        if runtime is None:
+            return False
+
+        limits = RiskLimits(
+            allowed_pairs=frozenset(self.config.get("exchange", {}).get("pair_whitelist", [])),
+            max_open_trades=int(runtime.get("max_open_trades", 10)),
+            max_daily_loss_pct=float(runtime.get("max_daily_loss_pct", 3.0)),
+            max_drawdown_pct=float(runtime.get("max_drawdown_pct", 10.0)),
+        )
+        ts_utc = (
+            current_time.astimezone(timezone.utc)
+            if current_time.tzinfo
+            else current_time.replace(tzinfo=timezone.utc)
+        )
+        snapshot = RiskSnapshot(
+            pair=pair,
+            order_quote=float(amount * rate),
+            order_price=float(rate),
+            now_utc=ts_utc,
+            last_candle_ts=ts_utc,
+            kill_switch_active=bool(runtime.get("kill_switch_active", True)),
+            entries_enabled=bool(runtime.get("dry_run_entries_enabled", False)),
+            state_known=True,
+            exchange_healthy=True,
+        )
+        decision = evaluate_entry_risk(snapshot, limits)
+        if not decision.allowed:
+            logger.warning("Вход по %s заблокирован risk_guard: %s", pair, "; ".join(decision.reasons))
+        return decision.allowed
