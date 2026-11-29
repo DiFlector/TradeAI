@@ -135,6 +135,7 @@ export function LivePortfolioAndChart({
   const [refreshing, setRefreshing] = useState<boolean>(false)
 
   const chartContainerRef = useRef<HTMLDivElement | null>(null)
+  const tooltipRef = useRef<HTMLDivElement | null>(null)
   const chartApiRef = useRef<IChartApi | null>(null)
   const candleSeriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null)
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null)
@@ -302,6 +303,86 @@ export function LivePortfolioAndChart({
     volumeSeriesRef.current = volumeSeries
     entryLineRef.current = null
 
+    const handleCrosshairMove = (param: {
+      point?: { x: number; y: number }
+      time?: unknown
+      seriesData: Map<unknown, unknown>
+    }) => {
+      const tip = tooltipRef.current
+      if (!tip) return
+      const pt = param.point
+      if (
+        !pt ||
+        param.time === undefined ||
+        pt.x < 0 ||
+        pt.y < 0 ||
+        pt.x > container.clientWidth ||
+        pt.y > container.clientHeight
+      ) {
+        tip.style.display = "none"
+        return
+      }
+
+      const cursorPrice = candleSeries.coordinateToPrice(pt.y)
+      const bar = param.seriesData.get(candleSeries) as
+        | { open?: number; high?: number; low?: number; close?: number }
+        | undefined
+
+      const displayPrice =
+        cursorPrice !== null && Number.isFinite(cursorPrice)
+          ? Number(cursorPrice)
+          : bar?.close ?? null
+
+      if (displayPrice === null) {
+        tip.style.display = "none"
+        return
+      }
+
+      const tsSec = typeof param.time === "number" ? param.time : null
+      const timeText = tsSec ? `${MSK_CROSSHAIR_FMT.format(new Date(tsSec * 1000))} МСК` : ""
+      const barRet =
+        bar?.open && bar?.close
+          ? ((bar.close - bar.open) / bar.open) * 100
+          : null
+      const retColor =
+        barRet === null
+          ? ""
+          : barRet >= 0
+            ? "color: #10b981;"
+            : "color: #ef4444;"
+
+      tip.innerHTML =
+        `<div style="font-weight:600;font-size:12px;line-height:1.2;">${formatPrice(displayPrice)} USDT</div>` +
+        (timeText
+          ? `<div style="font-size:10px;opacity:0.75;margin-top:2px;">${timeText}</div>`
+          : "") +
+        (bar?.open !== undefined && bar?.close !== undefined
+          ? `<div style="font-size:10px;opacity:0.85;margin-top:3px;border-top:1px solid currentColor;padding-top:3px;border-color:rgba(128,128,128,0.25);">` +
+            `Откр ${formatPrice(bar.open)} · Закр ${formatPrice(bar.close)}` +
+            (barRet !== null
+              ? ` <span style="${retColor}">(${barRet >= 0 ? "+" : ""}${barRet.toFixed(2)}%)</span>`
+              : "") +
+            `</div>`
+          : "")
+
+      tip.style.display = "block"
+      const tipW = tip.offsetWidth || 170
+      const tipH = tip.offsetHeight || 56
+      const margin = 14
+      let left = pt.x + margin
+      let top = pt.y - tipH - 10
+      if (left + tipW > container.clientWidth - 8) {
+        left = Math.max(8, pt.x - tipW - margin)
+      }
+      if (top < 8) {
+        top = Math.min(container.clientHeight - tipH - 8, pt.y + margin)
+      }
+      tip.style.left = `${Math.round(left)}px`
+      tip.style.top = `${Math.round(top)}px`
+    }
+
+    chart.subscribeCrosshairMove(handleCrosshairMove)
+
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         if (entry.contentRect.width > 0) {
@@ -312,6 +393,7 @@ export function LivePortfolioAndChart({
     ro.observe(container)
 
     return () => {
+      chart.unsubscribeCrosshairMove(handleCrosshairMove)
       ro.disconnect()
       chart.remove()
       chartApiRef.current = null
@@ -721,6 +803,11 @@ export function LivePortfolioAndChart({
           ) : (
             <div ref={chartContainerRef} className="h-[360px] w-full" />
           )}
+          <div
+            ref={tooltipRef}
+            style={{ display: "none" }}
+            className="pointer-events-none absolute z-10 border border-foreground/30 bg-card/95 px-2.5 py-1.5 font-mono text-foreground shadow-sm tabular-nums backdrop-blur-xs"
+          />
           {chartLoading && (
             <div className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 border bg-card/90 px-2.5 py-1 text-xs text-muted-foreground">
               <Activity className="size-3 animate-pulse" />
