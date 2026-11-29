@@ -144,8 +144,7 @@ export default async function HomePage() {
             tradeAI · Панель наблюдаемости
           </h1>
           <p className="text-sm text-muted-foreground">
-            Исследовательский AI-трейдер OKX · только спот ·{" "}
-            {auth.authenticated ? "режим оператора" : "режим просмотра"} · время: МСК (UTC+3)
+            Исследовательский AI-трейдер OKX · время: МСК (UTC+3)
           </p>
         </div>
         <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2 text-xs font-medium">
