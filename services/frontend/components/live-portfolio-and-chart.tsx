@@ -25,6 +25,12 @@ import type {
 const BASE_PATH = "/diflector/tradeai"
 const TIMEFRAMES = ["15m", "1h", "4h", "1d"] as const
 type Timeframe = (typeof TIMEFRAMES)[number]
+const TIMEFRAME_LABELS: Record<Timeframe, string> = {
+  "15m": "15м",
+  "1h": "1ч",
+  "4h": "4ч",
+  "1d": "1д",
+}
 
 interface Props {
   initialPortfolio: PortfolioSummary | null
@@ -373,7 +379,7 @@ export function LivePortfolioAndChart({
           <div className="flex items-center gap-2">
             <Wallet className="size-4 text-muted-foreground" />
             <h2 className="text-base font-semibold">
-              Виртуальные сделки и баланс (Dry-Run · Spot)
+              Виртуальные сделки и баланс (Симуляция · Спот)
             </h2>
           </div>
           <div className="flex items-center gap-2 text-xs">
@@ -497,8 +503,8 @@ export function LivePortfolioAndChart({
                   : "—"}
               </p>
               <p className="text-[11px] text-muted-foreground tabular-nums">
-                Закрыто: {portfolio?.closed_trades_count ?? 0} ({portfolio?.winning_trades_count ?? 0}W /{" "}
-                {portfolio?.losing_trades_count ?? 0}L)
+                Закрыто: {portfolio?.closed_trades_count ?? 0} ({portfolio?.winning_trades_count ?? 0}+ /{" "}
+                {portfolio?.losing_trades_count ?? 0}−)
               </p>
             </div>
             <div>
@@ -578,7 +584,7 @@ export function LivePortfolioAndChart({
                               : "border-border bg-muted text-muted-foreground"
                           }`}
                         >
-                          {tr.is_open ? "OPEN" : "CLOSED"}
+                          {tr.is_open ? "ОТКРЫТА" : "ЗАКРЫТА"}
                         </span>
                       </td>
                       <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
@@ -620,7 +626,7 @@ export function LivePortfolioAndChart({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <TrendingUp className="size-4 text-muted-foreground" />
-            <h2 className="text-base font-semibold">График в реальном времени (OKX Spot)</h2>
+            <h2 className="text-base font-semibold">График в реальном времени (OKX Спот)</h2>
             {candlesData?.last_price !== null && candlesData?.last_price !== undefined && (
               <span className="ml-2 font-mono text-sm font-semibold tabular-nums">
                 {selectedPair}: {formatPrice(candlesData.last_price)}
@@ -635,7 +641,7 @@ export function LivePortfolioAndChart({
                       : "text-destructive"
                   }`}
                 >
-                  {formatSignedPct(candlesData.change_24h_pct)} (24h)
+                  {formatSignedPct(candlesData.change_24h_pct)} (24ч)
                 </span>
               )}
           </div>
@@ -652,7 +658,7 @@ export function LivePortfolioAndChart({
                     : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
-                {tf}
+                {TIMEFRAME_LABELS[tf]}
               </button>
             ))}
           </div>
@@ -681,7 +687,7 @@ export function LivePortfolioAndChart({
                 type="button"
                 onClick={() => setSelectedPair(pair)}
                 style={colorStyle}
-                title={`Импульс за ${pulse?.window_candles ?? 8} свечей (${timeframe}): ${score > 0 ? `+${score}` : score} / ±5`}
+                title={`Импульс за ${pulse?.window_candles ?? 8} свечей (${TIMEFRAME_LABELS[timeframe]}): ${score > 0 ? `+${score}` : score} / ±5`}
                 className={`inline-flex w-[92px] flex-col items-center justify-center border px-1.5 py-1.5 font-mono text-xs transition-colors ${
                   score === 0 ? "bg-card hover:bg-muted" : "hover:brightness-105"
                 } ${

@@ -63,7 +63,7 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
       <div className="flex items-center gap-2">
         <span className="inline-flex items-center gap-1.5 border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium">
           <Lock className="size-3.5" />
-          OPERATOR: {auth.username}
+          ОПЕРАТОР: {auth.username}
         </span>
         <Button
           type="button"
@@ -84,7 +84,7 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
     <div className="relative">
       <div className="flex items-center gap-2">
         <span className="inline-flex items-center border bg-muted px-3 py-1 text-xs font-medium">
-          READ-ONLY
+          ТОЛЬКО ПРОСМОТР
         </span>
         <Button
           type="button"
@@ -108,7 +108,7 @@ export function OperatorAuthBar({ auth }: OperatorAuthBarProps) {
               Вход оператора
             </p>
             <p className="text-xs text-muted-foreground">
-              Открывает настройки dry-run контура
+              Открывает настройки контура симуляции
             </p>
           </div>
 
@@ -224,7 +224,7 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
         <div className="flex items-center gap-2">
           <SlidersHorizontal className="size-4" />
           <h2 className="text-base font-semibold">
-            Настройки контура (Dry-Run · Spot)
+            Настройки контура (Симуляция · Спот)
           </h2>
         </div>
         <span className="text-xs text-muted-foreground">
@@ -236,7 +236,7 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
         <div className="grid gap-4 md:grid-cols-2">
           <label className="flex cursor-pointer items-center justify-between gap-4 border p-3">
             <div>
-              <p className="text-sm font-medium">Kill Switch (стоп новых входов)</p>
+              <p className="text-sm font-medium">Аварийный стоп (блокировка входов)</p>
               <p className="text-xs text-muted-foreground">
                 Блокирует новые входы; защитные ордера не отменяет
               </p>
@@ -255,7 +255,7 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
 
           <label className="flex cursor-pointer items-center justify-between gap-4 border p-3">
             <div>
-              <p className="text-sm font-medium">Виртуальные входы (dry-run)</p>
+              <p className="text-sm font-medium">Виртуальные входы (симуляция)</p>
               <p className="text-xs text-muted-foreground">
                 Разрешение новых симуляционных сделок на закрытых свечах
               </p>
@@ -338,7 +338,7 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <p className="text-xs text-muted-foreground">
-            Режим <code>dry_run=true</code> и <code>trading_mode=spot</code> заблокированы политикой безопасности.
+            Режим симуляции и торговля только на споте заблокированы политикой безопасности.
           </p>
           <Button type="submit" size="sm" className="w-44 justify-center" disabled={saving}>
             <Save className="size-3.5" />

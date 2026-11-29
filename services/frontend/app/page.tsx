@@ -54,6 +54,71 @@ function formatMetricPct(val: number | null): string {
   return `${val >= 0 ? "+" : ""}${val.toFixed(2)}%`
 }
 
+function translateEnv(env: string): string {
+  switch (env) {
+    case "dry_run":
+      return "Симуляция"
+    case "research":
+      return "Исследование"
+    case "demo":
+      return "Демосчёт"
+    default:
+      return env
+  }
+}
+
+function translateStatus(st: string): string {
+  switch (st) {
+    case "ok":
+      return "в норме"
+    case "healthy":
+      return "работает"
+    case "offline":
+      return "отключён"
+    case "degraded":
+      return "сбой"
+    case "error":
+      return "ошибка"
+    case "completed":
+      return "завершён"
+    case "rejected":
+      return "отклонён"
+    case "passed_research":
+      return "прошёл проверку"
+    case "recorded":
+      return "записан"
+    case "needs_more_data":
+      return "мало данных"
+    default:
+      return st
+  }
+}
+
+function translateSeverity(sev: string): string {
+  switch (sev) {
+    case "info":
+      return "инфо"
+    case "warning":
+      return "предупреждение"
+    case "error":
+      return "ошибка"
+    case "critical":
+      return "критично"
+    default:
+      return sev
+  }
+}
+
+function translateTimeframe(tf: string): string {
+  const map: Record<string, string> = {
+    "15m": "15м",
+    "1h": "1ч",
+    "4h": "4ч",
+    "1d": "1д",
+  }
+  return map[tf] ?? tf
+}
+
 export default async function HomePage() {
   const reqHeaders = await headers()
   const cookieHeader = reqHeaders.get("cookie") || ""
@@ -86,10 +151,10 @@ export default async function HomePage() {
         <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2 text-xs font-medium">
           <span className="inline-flex items-center gap-1.5 border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-600 dark:text-emerald-400">
             <ShieldCheck className="size-3.5" />
-            {system?.dry_run ? "DRY-RUN" : "НЕ ПОДТВЕРЖДЁН"}
+            {system?.dry_run ? "СИМУЛЯЦИЯ" : "НЕ ПОДТВЕРЖДЁН"}
           </span>
           <span className="inline-flex items-center border bg-muted px-3 py-1 uppercase">
-            {system?.trading_mode ?? "spot"} ONLY
+            {system?.trading_mode === "spot" ? "ТОЛЬКО СПОТ" : system?.trading_mode ?? "ТОЛЬКО СПОТ"}
           </span>
           <OperatorAuthBar auth={auth} />
         </div>
@@ -108,15 +173,15 @@ export default async function HomePage() {
                 <span>Окружение</span>
                 <Activity className="size-4" />
               </div>
-              <p className="mt-2 text-xl font-semibold">{system.environment}</p>
+              <p className="mt-2 text-xl font-semibold">{translateEnv(system.environment)}</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Статус: {system.status}
+                Статус: {translateStatus(system.status)}
               </p>
             </div>
 
             <div className="border bg-card p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Whitelist пар</span>
+                <span>Список пар</span>
                 <Database className="size-4" />
               </div>
               <p className="mt-2 font-mono text-sm font-semibold leading-snug">
@@ -129,7 +194,7 @@ export default async function HomePage() {
 
             <div className="border bg-card p-4">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>Kill Switch</span>
+                <span>Аварийный стоп</span>
                 <ShieldAlert className="size-4" />
               </div>
               <p className="mt-2 text-xl font-semibold">
@@ -137,7 +202,7 @@ export default async function HomePage() {
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {runtimeSettings
-                  ? `Входы dry-run: ${runtimeSettings.dry_run_entries_enabled ? "вкл" : "выкл"}`
+                  ? `Виртуальные входы: ${runtimeSettings.dry_run_entries_enabled ? "вкл" : "выкл"}`
                   : "Управление ордерами отключено"}
               </p>
             </div>
@@ -151,7 +216,7 @@ export default async function HomePage() {
                 {dqReports.length}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Проверок OHLCV в базе
+                Проверок свечей в базе
               </p>
             </div>
           </section>
@@ -175,11 +240,11 @@ export default async function HomePage() {
                     <span
                       className={`border px-2 py-0.5 text-xs font-medium ${statusBadgeClass(svc.status)}`}
                     >
-                      {svc.status}
+                      {translateStatus(svc.status)}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    mode: {svc.mode} · v{svc.version}
+                    режим: {translateEnv(svc.mode)} · v{svc.version}
                   </p>
                 </div>
               ))}
@@ -199,10 +264,10 @@ export default async function HomePage() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-2.5">Run ID</th>
+                    <th className="px-4 py-2.5">Идентификатор</th>
                     <th className="px-4 py-2.5">Стратегия / Модель</th>
                     <th className="px-4 py-2.5">Чист. доходность</th>
-                    <th className="px-4 py-2.5">Max DD</th>
+                    <th className="px-4 py-2.5">Макс. просадка</th>
                     <th className="px-4 py-2.5">Сделок</th>
                     <th className="px-4 py-2.5">Статус</th>
                   </tr>
@@ -238,12 +303,14 @@ export default async function HomePage() {
                         <tr key={exp.id}>
                           <td className="px-4 py-2.5 font-mono text-xs">
                             <div>{exp.run_id}</div>
-                            <div className="text-muted-foreground">{exp.pair} · {exp.timeframe}</div>
+                            <div className="text-muted-foreground">
+                              {exp.pair} · {translateTimeframe(exp.timeframe)}
+                            </div>
                           </td>
                           <td className="px-4 py-2.5 text-xs">
                             <div className="font-medium">{exp.strategy_name}</div>
                             <div className="text-muted-foreground">
-                              {exp.model_name ?? "rule-based"}
+                              {exp.model_name ?? "по правилам"}
                             </div>
                           </td>
                           <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
@@ -259,7 +326,7 @@ export default async function HomePage() {
                             <span
                               className={`border px-2 py-0.5 font-medium ${statusBadgeClass(exp.status)}`}
                             >
-                              {exp.status}
+                              {translateStatus(exp.status)}
                             </span>
                           </td>
                         </tr>
@@ -272,12 +339,12 @@ export default async function HomePage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-base font-semibold">Качество данных OHLCV</h2>
+            <h2 className="text-base font-semibold">Качество исторических свечей</h2>
             <div className="overflow-x-auto border bg-card">
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-muted/40 text-xs text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-2.5">Пара / TF</th>
+                    <th className="px-4 py-2.5">Пара / ТФ</th>
                     <th className="px-4 py-2.5">Свечей</th>
                     <th className="px-4 py-2.5">Пропуски / Дубл. / Ошибки</th>
                     <th className="px-4 py-2.5">SHA-256</th>
@@ -298,7 +365,7 @@ export default async function HomePage() {
                     dqReports.map((r) => (
                       <tr key={r.id}>
                         <td className="px-4 py-2.5 font-mono text-xs">
-                          {r.exchange.toUpperCase()} {r.pair} ({r.timeframe})
+                          {r.exchange.toUpperCase()} {r.pair} ({translateTimeframe(r.timeframe)})
                         </td>
                         <td className="px-4 py-2.5 font-mono text-xs tabular-nums">
                           {r.row_count}
@@ -313,7 +380,7 @@ export default async function HomePage() {
                           <span
                             className={`border px-2 py-0.5 font-medium ${statusBadgeClass(r.passed ? "ok" : "error")}`}
                           >
-                            {r.passed ? "PASS" : "FAIL"}
+                            {r.passed ? "ОК" : "ОШИБКА"}
                           </span>
                         </td>
                       </tr>
@@ -351,7 +418,7 @@ export default async function HomePage() {
                         <td className="px-4 py-2.5 font-mono text-xs">
                           {ev.event_type}
                         </td>
-                        <td className="px-4 py-2.5 text-xs">{ev.severity}</td>
+                        <td className="px-4 py-2.5 text-xs">{translateSeverity(ev.severity)}</td>
                         <td className="px-4 py-2.5 text-xs">{ev.message}</td>
                       </tr>
                     ))
