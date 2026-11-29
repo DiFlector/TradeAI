@@ -46,11 +46,41 @@ function formatPrice(val: number | null | undefined): string {
   return val.toFixed(5)
 }
 
-function formatTimeUtc(iso: string | null | undefined): string {
+const MSK_TIME_FMT = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "Europe/Moscow",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+})
+
+const MSK_CROSSHAIR_FMT = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "Europe/Moscow",
+  day: "2-digit",
+  month: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+})
+
+const MSK_TICK_TIME_FMT = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "Europe/Moscow",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+})
+
+const MSK_TICK_DATE_FMT = new Intl.DateTimeFormat("ru-RU", {
+  timeZone: "Europe/Moscow",
+  day: "2-digit",
+  month: "2-digit",
+})
+
+function formatTimeMsk(iso: string | null | undefined): string {
   if (!iso) return "—"
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return "—"
-  return d.toISOString().slice(11, 19) + " UTC"
+  return `${MSK_TIME_FMT.format(d)} МСК`
 }
 
 export function LivePortfolioAndChart({
@@ -177,10 +207,19 @@ export function LivePortfolioAndChart({
       rightPriceScale: {
         borderColor: isDark ? "#27272a" : "#d4d4d8",
       },
+      localization: {
+        locale: "ru-RU",
+        timeFormatter: (t: number) => `${MSK_CROSSHAIR_FMT.format(new Date(t * 1000))} МСК`,
+      },
       timeScale: {
         borderColor: isDark ? "#27272a" : "#d4d4d8",
         timeVisible: true,
         secondsVisible: false,
+        tickMarkFormatter: (t: number) => {
+          const d = new Date(t * 1000)
+          const hm = MSK_TICK_TIME_FMT.format(d)
+          return hm === "00:00" ? MSK_TICK_DATE_FMT.format(d) : hm
+        },
       },
     })
 
@@ -288,7 +327,7 @@ export function LivePortfolioAndChart({
           </div>
           <div className="flex items-center gap-2 text-xs">
             <span className="font-mono text-muted-foreground tabular-nums">
-              Обновлено: {formatTimeUtc(portfolio?.updated_at)}
+              Обновлено: {formatTimeMsk(portfolio?.updated_at)}
             </span>
             <button
               type="button"

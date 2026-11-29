@@ -80,7 +80,7 @@ export default async function HomePage() {
           </h1>
           <p className="text-sm text-muted-foreground">
             Исследовательский AI-трейдер OKX · только спот ·{" "}
-            {auth.authenticated ? "режим оператора" : "режим просмотра"}
+            {auth.authenticated ? "режим оператора" : "режим просмотра"} · время: МСК (UTC+3)
           </p>
         </div>
         <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2 text-xs font-medium">
