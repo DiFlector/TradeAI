@@ -18,12 +18,37 @@ from tradeai_shared.risk_guard import RiskLimits, RiskSnapshot, evaluate_entry_r
 logger = logging.getLogger(__name__)
 
 
+def _compute_sweep_ctx_series(dataframe: DataFrame) -> pd.Series:
+    """Строго каузальный сигнал Liquidity Sweep Pin + контекстный фильтр по закрытым свечам."""
+    close = dataframe["close"].astype(float)
+    open_ = dataframe["open"].astype(float)
+    low = dataframe["low"].astype(float)
+    vol = dataframe["volume"].astype(float)
+
+    vol_ma20 = vol.rolling(window=20, min_periods=20).mean()
+    ema50 = close.ewm(span=50, adjust=False).mean()
+
+    delta = close.diff()
+    gain = delta.clip(lower=0.0).ewm(alpha=1.0 / 14.0, adjust=False).mean()
+    loss = (-delta.clip(upper=0.0)).ewm(alpha=1.0 / 14.0, adjust=False).mean()
+    rs = gain / loss.replace(0.0, np.nan)
+    rsi14 = 100.0 - (100.0 / (1.0 + rs))
+
+    prev_low_20 = low.shift(1).rolling(window=20, min_periods=20).min()
+    is_bull = close > open_
+    sweep = is_bull & (low < prev_low_20) & (close > prev_low_20) & (vol > 1.3 * vol_ma20)
+    ctx = (vol > 1.2 * vol_ma20) & ((close > ema50) | (rsi14 < 38.0))
+    return (sweep & ctx).fillna(False)
+
+
 class LiquiditySweepBasketStrategy(IStrategy):
     """
-    Нативная Freqtrade-стратегия на базе лучшего свечного кандидата (Liquidity Sweep Pin + контекстный фильтр)
+    Нативная Freqtrade-стратегия на базе лучшей комбинации (Liquidity Sweep Pin [ctx] + Breadth >= 2)
     для корзины из 10 ликвидных спотовых пар OKX (4h, max_open_trades=10, по 10% на позицию).
     - Только spot (can_short = False), только закрытые свечи (process_only_new_candles = True).
-    - Выход: динамический ATR-стоп (-1.5 * ATR14), тейк-профит (+2.5 * ATR14) и тайм-стоп 24 свечи (4 дня).
+    - Кросс-рыночный фильтр Breadth >= 2: вход разрешён только если сигнал сработал минимум на 2
+      парах корзины на той же закрытой 4h свече (отсекает одиночный шум).
+    - Выход: фиксированный ATR-стоп от цены открытия (-1.5 * ATR14), minimal_roi 6%/4%/2%, тайм-стоп 96h.
     - В dry-run подключён fail-closed risk_guard (Kill Switch и лимиты из backend).
     """
 
@@ -56,7 +81,6 @@ class LiquiditySweepBasketStrategy(IStrategy):
         ).max(axis=1)
         dataframe["atr14"] = tr.rolling(window=14, min_periods=14).mean()
         dataframe["atr_pct"] = dataframe["atr14"] / close.replace(0.0, np.nan)
-
         dataframe["vol_ma20"] = vol.rolling(window=20, min_periods=20).mean()
         dataframe["ema50"] = close.ewm(span=50, adjust=False).mean()
 
@@ -66,21 +90,38 @@ class LiquiditySweepBasketStrategy(IStrategy):
         rs = gain / loss.replace(0.0, np.nan)
         dataframe["rsi14"] = 100.0 - (100.0 / (1.0 + rs))
 
-        dataframe["prev_low_20"] = low.shift(1).rolling(window=20, min_periods=20).min()
+        dataframe["sweep_ctx"] = _compute_sweep_ctx_series(dataframe).astype(int)
+
+        # Кросс-рыночный подсчёт широты сигнала (Breadth) строго по совпадающим закрытым свечам `date`
+        breadth = dataframe["sweep_ctx"].copy()
+        current_pair = metadata.get("pair", "")
+        whitelist = self.dp.current_whitelist() if self.dp else []
+        for other_pair in whitelist:
+            if other_pair == current_pair:
+                continue
+            other_df = self.dp.get_pair_dataframe(pair=other_pair, timeframe=self.timeframe)
+            if other_df is None or other_df.empty:
+                continue
+            other_sig = pd.DataFrame(
+                {
+                    "date": other_df["date"],
+                    "_other_sig": _compute_sweep_ctx_series(other_df).astype(int),
+                }
+            )
+            aligned = dataframe[["date"]].merge(other_sig, on="date", how="left")["_other_sig"].fillna(0).astype(int)
+            breadth = breadth + aligned.to_numpy()
+
+        dataframe["sweep_breadth"] = breadth
+        dataframe["min_breadth_req"] = min(2, max(1, len(whitelist)))
         return dataframe
 
     def populate_entry_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
-        is_bull = dataframe["close"] > dataframe["open"]
-        sweep = (
-            is_bull
-            & (dataframe["low"] < dataframe["prev_low_20"])
-            & (dataframe["close"] > dataframe["prev_low_20"])
-            & (dataframe["volume"] > 1.3 * dataframe["vol_ma20"])
-        )
-        ctx = (dataframe["volume"] > 1.2 * dataframe["vol_ma20"]) & (
-            (dataframe["close"] > dataframe["ema50"]) | (dataframe["rsi14"] < 38.0)
-        )
-        dataframe.loc[sweep & ctx & (dataframe["atr_pct"] > 0), "enter_long"] = 1
+        dataframe.loc[
+            (dataframe["sweep_ctx"] == 1)
+            & (dataframe["sweep_breadth"] >= dataframe["min_breadth_req"])
+            & (dataframe["atr_pct"] > 0),
+            "enter_long",
+        ] = 1
         return dataframe
 
     def populate_exit_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
@@ -144,7 +185,7 @@ class LiquiditySweepBasketStrategy(IStrategy):
     ) -> bool:
         if side != "long":
             return False
-        if self.dp and self.dp.runmode in (RunMode.BACKTEST, RunMode.HYPEROPT):
+        if self.dp and self.dp.runmode not in (RunMode.DRY_RUN, RunMode.LIVE):
             return True
 
         runtime = self._fetch_runtime_settings()
@@ -153,6 +194,8 @@ class LiquiditySweepBasketStrategy(IStrategy):
 
         limits = RiskLimits(
             allowed_pairs=frozenset(self.config.get("exchange", {}).get("pair_whitelist", [])),
+            max_order_quote=150.0,
+            max_total_exposure_quote=1050.0,
             max_open_trades=int(runtime.get("max_open_trades", 10)),
             max_daily_loss_pct=float(runtime.get("max_daily_loss_pct", 3.0)),
             max_drawdown_pct=float(runtime.get("max_drawdown_pct", 10.0)),

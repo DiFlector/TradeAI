@@ -273,13 +273,13 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <label className="block text-xs text-muted-foreground" htmlFor="set-open">
-              Макс. открытых позиций (1–5)
+              Макс. открытых позиций (1–10)
             </label>
             <input
               id="set-open"
               type="number"
               min={1}
-              max={5}
+              max={10}
               step={1}
               value={maxOpenTrades}
               onChange={(e) => setMaxOpenTrades(Number(e.target.value))}

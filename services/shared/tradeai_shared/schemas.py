@@ -114,7 +114,7 @@ class RuntimeSettingsResponse(BaseModel):
 class RuntimeSettingsUpdate(BaseModel):
     kill_switch_active: bool | None = None
     dry_run_entries_enabled: bool | None = None
-    max_open_trades: int | None = Field(default=None, ge=1, le=5)
+    max_open_trades: int | None = Field(default=None, ge=1, le=10)
     max_daily_loss_pct: float | None = Field(default=None, ge=0.5, le=20.0)
     max_drawdown_pct: float | None = Field(default=None, ge=1.0, le=50.0)
     auto_refresh_sec: int | None = Field(default=None, ge=5, le=300)
