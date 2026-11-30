@@ -5,9 +5,9 @@
   "dry_run": true,
   "dry_run_wallet": 1000,
   "stake_currency": "USDT",
-  "stake_amount": 100,
+  "stake_amount": 50,
   "tradable_balance_ratio": 0.99,
-  "max_open_trades": 10,
+  "max_open_trades": 20,
   "timeframe": "4h",
   "fee": 0.001,
   "fiat_display_currency": "USD",
@@ -34,7 +34,7 @@
     "order_book_top": 1
   },
   "exchange": {
-    "name": "okx",
+    "name": "bybit",
     "key": "",
     "secret": "",
     "password": "",
@@ -50,7 +50,17 @@
       "LINK/USDT",
       "AVAX/USDT",
       "LTC/USDT",
-      "SUI/USDT"
+      "SUI/USDT",
+      "NEAR/USDT",
+      "TRX/USDT",
+      "OP/USDT",
+      "UNI/USDT",
+      "BNB/USDT",
+      "DOT/USDT",
+      "FIL/USDT",
+      "BCH/USDT",
+      "XLM/USDT",
+      "ICP/USDT"
     ],
     "pair_blacklist": []
   },

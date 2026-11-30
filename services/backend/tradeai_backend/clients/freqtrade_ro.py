@@ -9,11 +9,11 @@ import httpx
 
 from tradeai_backend.config import settings
 
-OKX_BAR_MAP: dict[str, str] = {
-    "15m": "15m",
-    "1h": "1H",
-    "4h": "4H",
-    "1d": "1Dutc",
+BYBIT_INTERVAL_MAP: dict[str, str] = {
+    "15m": "15",
+    "1h": "60",
+    "4h": "240",
+    "1d": "D",
 }
 
 _CANDLES_CACHE: dict[tuple[str, str, int], tuple[float, dict[str, Any]]] = {}
@@ -72,10 +72,10 @@ async def fetch_freqtrade_balance() -> dict[str, Any] | None:
     return None
 
 
-async def fetch_okx_candles(pair: str, timeframe: str, limit: int = 120) -> dict[str, Any]:
-    """Read-only получение актуальных спотовых свечей OKX через публичный API (без ключей)."""
-    bar = OKX_BAR_MAP.get(timeframe)
-    if bar is None:
+async def fetch_bybit_candles(pair: str, timeframe: str, limit: int = 120) -> dict[str, Any]:
+    """Read-only получение актуальных спотовых свечей Bybit через публичный API (без ключей)."""
+    interval = BYBIT_INTERVAL_MAP.get(timeframe)
+    if interval is None:
         raise ValueError(f"Unsupported timeframe: {timeframe}")
 
     safe_limit = max(20, min(limit, 300))
@@ -85,14 +85,25 @@ async def fetch_okx_candles(pair: str, timeframe: str, limit: int = 120) -> dict
     if cached and (now_mono - cached[0]) < _CANDLES_CACHE_TTL_SECS:
         return cached[1]
 
-    inst_id = pair.replace("/", "-")
-    url = "https://www.okx.com/api/v5/market/candles"
+    symbol = pair.replace("/", "")
+    url = "https://api.bybit.com/v5/market/kline"
     async with httpx.AsyncClient(timeout=5.0) as client:
-        resp = await client.get(url, params={"instId": inst_id, "bar": bar, "limit": str(safe_limit)})
+        resp = await client.get(
+            url,
+            params={
+                "category": "spot",
+                "symbol": symbol,
+                "interval": interval,
+                "limit": str(safe_limit),
+            },
+        )
         resp.raise_for_status()
         payload = resp.json()
 
-    raw_rows = payload.get("data") or []
+    if payload.get("retCode") not in (0, None):
+        raise RuntimeError(f"Bybit API error: {payload.get('retCode')} {payload.get('retMsg')}")
+
+    raw_rows = (payload.get("result") or {}).get("list") or []
     candles: list[dict[str, Any]] = []
     for row in raw_rows:
         if len(row) < 6:
@@ -165,12 +176,12 @@ def compute_candle_momentum_score(
     return score, change_pct
 
 
-async def fetch_okx_market_pulse(
+async def fetch_bybit_market_pulse(
     pairs: list[str], timeframe: str = "4h", window: int = 8
 ) -> dict[str, Any]:
-    """Параллельно получает короткий срез свечей OKX и считает накопительный импульс для всех пар."""
-    bar = OKX_BAR_MAP.get(timeframe)
-    if bar is None:
+    """Параллельно получает короткий срез свечей Bybit и считает накопительный импульс для всех пар."""
+    interval = BYBIT_INTERVAL_MAP.get(timeframe)
+    if interval is None:
         raise ValueError(f"Unsupported timeframe: {timeframe}")
 
     cache_key = (tuple(pairs), timeframe)
@@ -179,16 +190,22 @@ async def fetch_okx_market_pulse(
     if cached and (now_mono - cached[0]) < _PULSE_CACHE_TTL_SECS:
         return cached[1]
 
-    url = "https://www.okx.com/api/v5/market/candles"
+    url = "https://api.bybit.com/v5/market/kline"
 
     async def _one(client: httpx.AsyncClient, pair: str) -> dict[str, Any]:
         try:
             resp = await client.get(
                 url,
-                params={"instId": pair.replace("/", "-"), "bar": bar, "limit": str(window + 2)},
+                params={
+                    "category": "spot",
+                    "symbol": pair.replace("/", ""),
+                    "interval": interval,
+                    "limit": str(window + 2),
+                },
             )
             resp.raise_for_status()
-            raw_rows = resp.json().get("data") or []
+            payload = resp.json()
+            raw_rows = (payload.get("result") or {}).get("list") or []
             candles = [
                 {
                     "time": int(r[0]) // 1000,

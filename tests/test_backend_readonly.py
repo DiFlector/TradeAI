@@ -90,7 +90,7 @@ def test_market_candles_rejects_non_whitelist_pair_and_bad_timeframe(monkeypatch
         environment="dry_run",
         dry_run=True,
         trading_mode="spot",
-        exchange_name="okx",
+        exchange_name="bybit",
         pair_whitelist=["BTC/USDT", "ETH/USDT"],
         live_keys_present=False,
         errors=[],

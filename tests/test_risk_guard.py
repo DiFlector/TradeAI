@@ -65,8 +65,9 @@ def test_limits_whitelist_spread_and_min_size_enforced() -> None:
     assert evaluate_entry_risk(RiskSnapshot(**{**base.__dict__, "current_drawdown_pct": 12.0}), limits).allowed is False
     # Wide spread
     assert evaluate_entry_risk(RiskSnapshot(**{**base.__dict__, "spread_pct": 0.9}), limits).allowed is False
-    # Below OKX minSz (0.00001 BTC at 60000 = 0.60 USDT)
+    # Below Bybit minOrderAmt (5 USDT) and minOrderQty (0.000001 BTC)
     assert evaluate_entry_risk(RiskSnapshot(**{**base.__dict__, "order_quote": 0.1}), limits).allowed is False
+    assert evaluate_entry_risk(RiskSnapshot(**{**base.__dict__, "order_quote": 4.5}), limits).allowed is False
     # Precision rounding
     assert round_down_to_step(59365.37, 0.1) == 59365.3
 

@@ -165,7 +165,7 @@ def main() -> int:
 
     chk = sub.add_parser("check-ohlcv", help="Проверить OHLCV-файл и записать отчёт в Postgres")
     chk.add_argument("--file", required=True, help="Путь к OHLCV-файлу (.feather/.parquet/.json/.csv)")
-    chk.add_argument("--exchange", default="okx")
+    chk.add_argument("--exchange", default="bybit")
     chk.add_argument("--pair", default="BTC/USDT")
     chk.add_argument("--timeframe", default="15m")
     chk.add_argument("--timeframe-minutes", type=int, default=15)

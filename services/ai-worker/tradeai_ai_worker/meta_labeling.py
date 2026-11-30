@@ -113,7 +113,7 @@ def _simulate_trade_outcome(df: pd.DataFrame, idx: int, fee_per_side: float = 0.
     return gross - 2.0 * fee_per_side, df["date"].iloc[max_idx]
 
 
-def run_meta_labeling_study(data_dir: str = "/freqtrade/user_data/data/okx") -> None:
+def run_meta_labeling_study(data_dir: str = "/freqtrade/user_data/data/bybit") -> None:
     dpath = Path(data_dir)
     btc_df = pd.read_feather(dpath / "BTC_USDT-4h.feather").sort_values("date").reset_index(drop=True)
     btc_df["date"] = pd.to_datetime(btc_df["date"], utc=True).astype("datetime64[ns, UTC]")

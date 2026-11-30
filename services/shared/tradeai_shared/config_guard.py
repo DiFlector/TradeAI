@@ -127,8 +127,8 @@ def validate_effective_config(
         exchange = {}
 
     exchange_name = str(exchange.get("name", "")).lower()
-    if exchange_name != "okx":
-        errors.append(f"Ожидается биржа 'okx', получено: {exchange_name!r}.")
+    if exchange_name != "bybit":
+        errors.append(f"Ожидается биржа 'bybit', получено: {exchange_name!r}.")
 
     pair_whitelist = exchange.get("pair_whitelist")
     if not isinstance(pair_whitelist, list) or len(pair_whitelist) == 0:
@@ -145,7 +145,7 @@ def validate_effective_config(
     pass_val = str(exchange.get("password", "") or "").strip()
     live_keys_present = bool(key_val or secret_val or pass_val)
     if live_keys_present:
-        errors.append("В dry-run/research запрещено передавать API-ключи OKX (key/secret/password).")
+        errors.append("В dry-run/research запрещено передавать API-ключи Bybit (key/secret/password).")
 
     return SafetyReport(
         ok=len(errors) == 0,

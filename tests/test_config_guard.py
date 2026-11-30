@@ -23,7 +23,7 @@ def test_dry_run_and_research_configs_pass_guard() -> None:
         assert report.ok is True
         assert report.dry_run is True
         assert report.trading_mode == "spot"
-        assert report.exchange_name == "okx"
+        assert report.exchange_name == "bybit"
         assert report.live_keys_present is False
         assert "BTC/USDT" in report.pair_whitelist
 
@@ -32,7 +32,7 @@ def test_env_override_to_live_is_blocked() -> None:
     cfg = {
         "dry_run": True,
         "trading_mode": "spot",
-        "exchange": {"name": "okx", "key": "", "secret": "", "password": "", "pair_whitelist": ["BTC/USDT"]},
+        "exchange": {"name": "bybit", "key": "", "secret": "", "password": "", "pair_whitelist": ["BTC/USDT"]},
     }
     report = validate_effective_config(cfg, environment="dry_run", env={"FREQTRADE__DRY_RUN": "false"})
     assert report.ok is False
@@ -44,7 +44,7 @@ def test_futures_or_margin_mode_is_blocked() -> None:
         "dry_run": True,
         "trading_mode": "futures",
         "margin_mode": "isolated",
-        "exchange": {"name": "okx", "key": "", "secret": "", "password": "", "pair_whitelist": ["BTC/USDT:USDT"]},
+        "exchange": {"name": "bybit", "key": "", "secret": "", "password": "", "pair_whitelist": ["BTC/USDT:USDT"]},
     }
     report = validate_effective_config(cfg, environment="dry_run", env={})
     assert report.ok is False
@@ -56,7 +56,7 @@ def test_live_keys_in_dry_run_are_blocked() -> None:
         "dry_run": True,
         "trading_mode": "spot",
         "exchange": {
-            "name": "okx",
+            "name": "bybit",
             "key": "fake-key",
             "secret": "",
             "password": "",
@@ -76,7 +76,7 @@ def test_live_environment_is_blocked() -> None:
 def test_redact_config_masks_sensitive_fields() -> None:
     redacted = redact_config(
         {
-            "exchange": {"name": "okx", "key": "abc", "secret": "xyz", "password": ""},
+            "exchange": {"name": "bybit", "key": "abc", "secret": "xyz", "password": ""},
             "api_server": {"jwt_secret_key": "topsecret", "username": "u"},
         }
     )

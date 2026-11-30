@@ -6,4 +6,9 @@ __pycache__
 **/__pycache__
 services/frontend/node_modules
 services/frontend/.next
+services/freqtrade/user_data/data
+services/freqtrade/user_data/backtest_results
+services/freqtrade/user_data/models
+services/freqtrade/user_data/logs
+docs
 artifacts

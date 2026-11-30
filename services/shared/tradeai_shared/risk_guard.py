@@ -16,9 +16,10 @@ class RiskLimits:
     max_candle_age_seconds: int = 25 * 60
     max_model_age_seconds: int = 48 * 3600
     max_spread_pct: float = 0.5
-    min_order_base_qty: float = 0.00001  # OKX BTC-USDT minSz
-    tick_size: float = 0.1  # OKX BTC-USDT tickSz
-    lot_size: float = 0.00000001  # OKX BTC-USDT lotSz
+    min_order_base_qty: float = 0.000001  # Bybit BTCUSDT minOrderQty
+    min_order_quote: float = 5.0  # Bybit Spot minOrderAmt (USDT)
+    tick_size: float = 0.1  # Bybit BTCUSDT tickSize
+    lot_size: float = 0.000001  # Bybit BTCUSDT basePrecision
 
 
 @dataclass(frozen=True)
@@ -104,10 +105,14 @@ def evaluate_entry_risk(snapshot: RiskSnapshot, limits: RiskLimits) -> RiskDecis
     if snapshot.order_price <= 0:
         reasons.append("Некорректная цена ордера.")
     else:
+        if snapshot.order_quote < limits.min_order_quote:
+            reasons.append(
+                f"Сумма ордера {snapshot.order_quote:.2f} USDT ниже минимальной minOrderAmt={limits.min_order_quote:.2f} USDT."
+            )
         qty = round_down_to_step(snapshot.order_quote / snapshot.order_price, limits.lot_size)
         if qty < limits.min_order_base_qty:
             reasons.append(
-                f"Объём ордера {qty} ниже минимального minSz={limits.min_order_base_qty}."
+                f"Объём ордера {qty} ниже минимального minOrderQty={limits.min_order_base_qty}."
             )
 
     now = snapshot.now_utc.astimezone(timezone.utc)

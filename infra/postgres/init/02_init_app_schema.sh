@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS app.service_heartbeats (
 -- Отчёты качества OHLCV-данных (Этап 1 ROADMAP)
 CREATE TABLE IF NOT EXISTS app.data_quality_reports (
     id BIGSERIAL PRIMARY KEY,
-    exchange TEXT NOT NULL DEFAULT 'okx',
+    exchange TEXT NOT NULL DEFAULT 'bybit',
     pair TEXT NOT NULL,
     timeframe TEXT NOT NULL,
     dataset_path TEXT NOT NULL,

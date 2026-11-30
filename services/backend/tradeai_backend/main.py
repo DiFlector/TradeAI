@@ -20,11 +20,11 @@ from tradeai_backend.auth import (
     verify_session_token,
 )
 from tradeai_backend.clients.freqtrade_ro import (
-    OKX_BAR_MAP,
+    BYBIT_INTERVAL_MAP,
+    fetch_bybit_candles,
+    fetch_bybit_market_pulse,
     fetch_freqtrade_balance,
     fetch_freqtrade_open_trades,
-    fetch_okx_candles,
-    fetch_okx_market_pulse,
     ping_freqtrade,
 )
 from tradeai_backend.config import settings
@@ -126,7 +126,7 @@ app = FastAPI(
     version="0.1.0",
     root_path=settings.root_path,
     description=(
-        "API наблюдаемости и безопасных настроек dry-run контура для исследовательского AI-трейдера OKX. "
+        "API наблюдаемости и безопасных настроек dry-run контура для исследовательского AI-трейдера Bybit. "
         "Размещение, изменение и отмена реальных ордеров, а также включение live-режима намеренно отсутствуют."
     ),
     lifespan=lifespan,
@@ -669,24 +669,24 @@ async def market_candles(
     timeframe: str = "4h",
     limit: int = 120,
 ) -> MarketCandlesResponse:
-    """Read-only получение актуальных спотовых свечей OKX для пар из whitelist."""
+    """Read-only получение актуальных спотовых свечей Bybit для пар из whitelist."""
     _, report = _load_safety_state()
     if pair not in report.pair_whitelist:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Пара {pair} не входит в разрешённый whitelist.",
         )
-    if timeframe not in OKX_BAR_MAP:
+    if timeframe not in BYBIT_INTERVAL_MAP:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Неподдерживаемый таймфрейм: {timeframe}. Доступны: {', '.join(OKX_BAR_MAP)}.",
+            detail=f"Неподдерживаемый таймфрейм: {timeframe}. Доступны: {', '.join(BYBIT_INTERVAL_MAP)}.",
         )
     try:
-        data = await fetch_okx_candles(pair=pair, timeframe=timeframe, limit=limit)
+        data = await fetch_bybit_candles(pair=pair, timeframe=timeframe, limit=limit)
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Не удалось получить свечи OKX ({type(exc).__name__}).",
+            detail=f"Не удалось получить свечи Bybit ({type(exc).__name__}).",
         ) from exc
     return MarketCandlesResponse(**data)
 
@@ -695,10 +695,10 @@ async def market_candles(
 async def market_pulse(timeframe: str = "4h") -> MarketPulseResponse:
     """Read-only накопительный импульс и % изменения по всем парам whitelist."""
     _, report = _load_safety_state()
-    if timeframe not in OKX_BAR_MAP:
+    if timeframe not in BYBIT_INTERVAL_MAP:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Неподдерживаемый таймфрейм: {timeframe}. Доступны: {', '.join(OKX_BAR_MAP)}.",
+            detail=f"Неподдерживаемый таймфрейм: {timeframe}. Доступны: {', '.join(BYBIT_INTERVAL_MAP)}.",
         )
-    data = await fetch_okx_market_pulse(pairs=report.pair_whitelist, timeframe=timeframe)
+    data = await fetch_bybit_market_pulse(pairs=report.pair_whitelist, timeframe=timeframe)
     return MarketPulseResponse(**data)

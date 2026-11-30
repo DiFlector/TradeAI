@@ -57,7 +57,7 @@ services:
       - --userdir
       - /freqtrade/user_data
       - --strategy
-      - LiquiditySweepBasketStrategy
+      - DualRegimeBasketStrategy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v1/ping || exit 1"]
       interval: 15s
@@ -113,6 +113,8 @@ services:
       AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:-}
     volumes:
       - ./configs:/configs:ro
+      - ./services/backend/tradeai_backend:/app/tradeai_backend:ro
+      - ./services/shared/tradeai_shared:/opt/tradeai_shared/tradeai_shared:ro
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-8100}:8000"
       - "${LAN_BIND_IP:-192.168.1.92}:${BACKEND_HOST_PORT:-8100}:8000"

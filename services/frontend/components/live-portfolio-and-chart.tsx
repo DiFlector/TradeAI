@@ -175,7 +175,7 @@ export function LivePortfolioAndChart({
           cache: "no-store",
         })
         if (!res.ok) {
-          setChartError("Не удалось загрузить свечи OKX")
+          setChartError("Не удалось загрузить свечи Bybit")
           return
         }
         const data = (await res.json()) as MarketCandlesResponse
@@ -714,12 +714,12 @@ export function LivePortfolioAndChart({
         </div>
       </section>
 
-      {/* Секция 2: График в реальном времени (OKX Spot) */}
+      {/* Секция 2: График в реальном времени (Bybit Spot) */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <TrendingUp className="size-4 text-muted-foreground" />
-            <h2 className="text-base font-semibold">График в реальном времени (OKX Спот)</h2>
+            <h2 className="text-base font-semibold">График в реальном времени (Bybit Спот)</h2>
             {candlesData?.last_price !== null && candlesData?.last_price !== undefined && (
               <span className="ml-2 font-mono text-sm font-semibold tabular-nums">
                 {selectedPair}: {formatPrice(candlesData.last_price)}
