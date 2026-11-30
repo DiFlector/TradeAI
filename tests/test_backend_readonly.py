@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import secrets
+
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
@@ -29,21 +31,24 @@ def test_backend_exposes_no_trading_mutation_routes() -> None:
 
 
 def test_scrypt_password_hashing_and_verification() -> None:
-    hashed = hash_password("TestPassword!123")
+    sample_pass = secrets.token_hex(12)
+    other_pass = secrets.token_hex(12)
+    hashed = hash_password(sample_pass)
     assert hashed.startswith("scrypt:16384:8:1:")
-    assert verify_password("TestPassword!123", hashed) is True
-    assert verify_password("WrongPassword", hashed) is False
-    assert verify_password("TestPassword!123", "invalid_format") is False
+    assert verify_password(sample_pass, hashed) is True
+    assert verify_password(other_pass, hashed) is False
+    assert verify_password(sample_pass, "invalid_format") is False
 
 
 def test_session_token_sign_and_verify() -> None:
-    secret = "unit_test_secret_key_32_bytes_long"
-    token = create_session_token("diflector", secret, ttl_seconds=60)
-    assert verify_session_token(token, secret) == "diflector"
-    assert verify_session_token(token, "wrong_secret") is None
-    assert verify_session_token(token + "x", secret) is None
-    expired = create_session_token("diflector", secret, ttl_seconds=-10)
-    assert verify_session_token(expired, secret) is None
+    signing_key = secrets.token_hex(24)
+    wrong_key = secrets.token_hex(24)
+    token = create_session_token("test-operator", signing_key, ttl_seconds=60)
+    assert verify_session_token(token, signing_key) == "test-operator"
+    assert verify_session_token(token, wrong_key) is None
+    assert verify_session_token(token + "x", signing_key) is None
+    expired = create_session_token("test-operator", signing_key, ttl_seconds=-10)
+    assert verify_session_token(expired, signing_key) is None
 
 
 def test_settings_patch_requires_authentication() -> None:
@@ -55,16 +60,18 @@ def test_settings_patch_requires_authentication() -> None:
 def test_login_remember_me_sets_persistent_cookie(monkeypatch) -> None:
     from tradeai_backend import config as cfg_module
 
-    pw_hash = hash_password("Secret!123")
-    monkeypatch.setattr(cfg_module.settings, "auth_username", "diflector")
+    test_user = "test-operator"
+    test_pass = secrets.token_hex(12)
+    pw_hash = hash_password(test_pass)
+    monkeypatch.setattr(cfg_module.settings, "auth_username", test_user)
     monkeypatch.setattr(cfg_module.settings, "auth_password_hash", pw_hash)
-    monkeypatch.setattr(cfg_module.settings, "auth_session_secret", "unit_test_secret_32_bytes_minimum")
+    monkeypatch.setattr(cfg_module.settings, "auth_session_secret", secrets.token_hex(24))
 
     client = TestClient(app)
 
     r_persist = client.post(
         "/api/v1/auth/login",
-        json={"username": "diflector", "password": "Secret!123", "remember_me": True},
+        json={"username": test_user, "password": test_pass, "remember_me": True},
     )
     assert r_persist.status_code == 200
     cookie_hdr = r_persist.headers.get("set-cookie", "")
@@ -73,7 +80,7 @@ def test_login_remember_me_sets_persistent_cookie(monkeypatch) -> None:
 
     r_session = client.post(
         "/api/v1/auth/login",
-        json={"username": "diflector", "password": "Secret!123", "remember_me": False},
+        json={"username": test_user, "password": test_pass, "remember_me": False},
     )
     assert r_session.status_code == 200
     session_hdr = r_session.headers.get("set-cookie", "")

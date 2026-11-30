@@ -47,10 +47,7 @@
   "api_server": {
     "enabled": false,
     "listen_ip_address": "127.0.0.1",
-    "listen_port": 8080,
-    "username": "research",
-    "password": "research_disabled",
-    "jwt_secret_key": "research_disabled_jwt_secret_key_32_chars"
+    "listen_port": 8080
   },
   "force_entry_enable": false
 }

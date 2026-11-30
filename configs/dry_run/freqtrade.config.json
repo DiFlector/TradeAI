@@ -75,11 +75,11 @@
     "listen_port": 8080,
     "verbosity": "error",
     "enable_openapi": false,
-    "jwt_secret_key": "override-via-env-jwt-secret",
-    "ws_token": "override-via-env-ws-token",
+    "jwt_secret_key": "",
+    "ws_token": "",
     "CORS_origins": [],
-    "username": "override-via-env",
-    "password": "override-via-env"
+    "username": "",
+    "password": ""
   },
   "initial_state": "running",
   "force_entry_enable": false,
