@@ -1,0 +1,628 @@
+{
+  "generated_at_utc": "2026-12-06T11:38:00.208256+00:00",
+  "range_start_utc": "2023-06-15T00:00:00+00:00",
+  "range_end_utc": "2026-12-06T12:00:00+00:00",
+  "elapsed_secs": 221.02,
+  "pairs": [
+    {
+      "pair": "BTC/USDT",
+      "symbol_linear": "BTCUSDT",
+      "funding": {
+        "file": "BTC_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "8bce11540d6be61e12ac87ff893cb52c388b70ada52d7c9bd14c89fae6818d05"
+      },
+      "oi4h": {
+        "file": "BTC_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "c70c2ec8d1ef8e2dc829ff60cd6736ede7079a67723013cebb4e2eb0d596511b"
+      },
+      "ls4h": {
+        "file": "BTC_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "fbb966c2fa3c71c76a11aa5b36856258c20c29290decf063e05c6f4e6052a089"
+      }
+    },
+    {
+      "pair": "ETH/USDT",
+      "symbol_linear": "ETHUSDT",
+      "funding": {
+        "file": "ETH_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "ea2eab7950e3c452061e12c0fdf2492eeaecb1750c657ae766221a80b24c2b97"
+      },
+      "oi4h": {
+        "file": "ETH_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "ac5cc86e035ec9f8c11fe016d35b4ffa06322a31cf66ccf39ce2eadb312743cf"
+      },
+      "ls4h": {
+        "file": "ETH_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "e80c153a6cc0bfa6677d51be6844a3ad9737d9aa7fcf0afe847f1d763972575a"
+      }
+    },
+    {
+      "pair": "SOL/USDT",
+      "symbol_linear": "SOLUSDT",
+      "funding": {
+        "file": "SOL_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "fa17afa3633f4da4b31ec9d6711da8ed13fe08da1d31244ba2c9960e6f81254d"
+      },
+      "oi4h": {
+        "file": "SOL_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "4982f0c2e55d854b01f86c6a87eb491006bea2ade53858ce4337f5ae213013ac"
+      },
+      "ls4h": {
+        "file": "SOL_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "14f65bef852a74392adbbd951f6e6c3038e5344bf0178c3bc4d9c9d000e5ac12"
+      }
+    },
+    {
+      "pair": "XRP/USDT",
+      "symbol_linear": "XRPUSDT",
+      "funding": {
+        "file": "XRP_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "96465fec6500b2a5eec99b0572dd1aa18c6722b22bc53445b61d05f5f3a3d90c"
+      },
+      "oi4h": {
+        "file": "XRP_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "05639d9183114c4023e6712656ffcd8d7c0529ea0266f182f9eacc62179b4a8c"
+      },
+      "ls4h": {
+        "file": "XRP_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "aa96c2694aab9c39c0b8df2104686720f0f873b4d79545e67d323826f1a3ac7e"
+      }
+    },
+    {
+      "pair": "DOGE/USDT",
+      "symbol_linear": "DOGEUSDT",
+      "funding": {
+        "file": "DOGE_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "78cb8126f7e2be675119eeacf826d40de909c80f470aa53237be5be40793a936"
+      },
+      "oi4h": {
+        "file": "DOGE_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "dad9ccc607b558c75a48df2577be2901f5d6e9668dba8fc508543eb1dd8e80d2"
+      },
+      "ls4h": {
+        "file": "DOGE_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "a342f4e95edc78c11faf61736fab6cc07579e56479d24a893800362dd3d957c4"
+      }
+    },
+    {
+      "pair": "ADA/USDT",
+      "symbol_linear": "ADAUSDT",
+      "funding": {
+        "file": "ADA_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "050451339017547457900328433556d81eac1bcfd2e2e438c17b04ed9adc4600"
+      },
+      "oi4h": {
+        "file": "ADA_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "16d1c2d1814922a757c1fcee210e8a1ed4dc1542302eaa6238f04862fc65107d"
+      },
+      "ls4h": {
+        "file": "ADA_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "86aea9301bdc3e18232d871b0e2590a7838d444faefa2c53b7cbbe9de2335b2d"
+      }
+    },
+    {
+      "pair": "LINK/USDT",
+      "symbol_linear": "LINKUSDT",
+      "funding": {
+        "file": "LINK_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "aa760899075206fe5ee353ac995773ea5365bd381b8ce2d854ef430493e1eb12"
+      },
+      "oi4h": {
+        "file": "LINK_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "0c2452322b62eb20da2f34129a7f47b1a980c2b7c83bf853e8b1554d72813028"
+      },
+      "ls4h": {
+        "file": "LINK_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "d69342e35c81042a032f0eb2582add701b489df96abb4109c22fc5f97b8ab56d"
+      }
+    },
+    {
+      "pair": "AVAX/USDT",
+      "symbol_linear": "AVAXUSDT",
+      "funding": {
+        "file": "AVAX_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "9582a257ca09f61c2b46fe331be9311f41f662cdecc99e86cf55d9adf386964a"
+      },
+      "oi4h": {
+        "file": "AVAX_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "4819e2dbe4f2dc0237b16dddd66359738c7634678c4c7a35777fc829e613f3e9"
+      },
+      "ls4h": {
+        "file": "AVAX_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "4ec070abfacc00cb0b6f8dc9dc5c03d75108e2aba89f5e6fcd801278f018bca7"
+      }
+    },
+    {
+      "pair": "LTC/USDT",
+      "symbol_linear": "LTCUSDT",
+      "funding": {
+        "file": "LTC_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "b54fdb2acb4d7829e5e1a1412b0fd12b93bf073a37e4091a84bb3c94e2ebaf10"
+      },
+      "oi4h": {
+        "file": "LTC_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "c3da53ab45a828dd66d39faf51595f7442f1fb6d4c9aee83b6be6ed0d3191ad1"
+      },
+      "ls4h": {
+        "file": "LTC_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "4d9ba3b20c0cff6c63ecb87d26d937a912fbb79f4dfbb34a1d4569012950c242"
+      }
+    },
+    {
+      "pair": "SUI/USDT",
+      "symbol_linear": "SUIUSDT",
+      "funding": {
+        "file": "SUI_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "4ff65f5375bb5fa3e95ce96bc52b1f012cb579b1fef077f098444de98f8ff53f"
+      },
+      "oi4h": {
+        "file": "SUI_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "8def51b5d4f809dc580c7460a7c54e01a33dc94781f393b0fc5c55973cf14020"
+      },
+      "ls4h": {
+        "file": "SUI_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "89c0880e2234bc96c57d723b4cb615796f6a74642cefde85d4444820aff8b4e8"
+      }
+    },
+    {
+      "pair": "NEAR/USDT",
+      "symbol_linear": "NEARUSDT",
+      "funding": {
+        "file": "NEAR_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "d1bf115cbfa2ebac0f7d2258a2736fba5529f2c3c67d7e7c4ba51ef54d59c85f"
+      },
+      "oi4h": {
+        "file": "NEAR_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "59e5fd75ef107117dd9502229ebc054bea6c3b68e599f02d1cd89658d53ced70"
+      },
+      "ls4h": {
+        "file": "NEAR_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "82ec3dd0e0b26c87feb3fd8c0b73844624bafaae8feb1dfeb6b1093545f93831"
+      }
+    },
+    {
+      "pair": "TRX/USDT",
+      "symbol_linear": "TRXUSDT",
+      "funding": {
+        "file": "TRX_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "cae631809af752945cb6937ace71cf9fca98a18a5c199fa55e852dd23d0728ed"
+      },
+      "oi4h": {
+        "file": "TRX_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "22d1334cea407341a7c231b0fc0d8885dfb58ed62c4ecd676cc38423a7558da5"
+      },
+      "ls4h": {
+        "file": "TRX_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "54353c11ddb0c21197a0940c3bdaf37535d88f4ccf5a0f2c084f59452f3ebf9a"
+      }
+    },
+    {
+      "pair": "OP/USDT",
+      "symbol_linear": "OPUSDT",
+      "funding": {
+        "file": "OP_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "ba781bae30b063d740b06dffc5348265e113a75793b012b81453cedfec5d14a9"
+      },
+      "oi4h": {
+        "file": "OP_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "40189259d1953d13b3174dd2040553134e5d49b4f3e54f61f5fe14c47189d307"
+      },
+      "ls4h": {
+        "file": "OP_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "9c28a8fc9338e0e17d7c3614e7cf5ea9335c8da8fea4388fe36b300f5aae445e"
+      }
+    },
+    {
+      "pair": "UNI/USDT",
+      "symbol_linear": "UNIUSDT",
+      "funding": {
+        "file": "UNI_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "ba3c03e5e030bbf041f52846dbbf02a04ae2c2865f2c478d97ae93a4d5ef3f83"
+      },
+      "oi4h": {
+        "file": "UNI_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "98bde4ae74169e0aeb341c25c48af3fd06165d3310447c7d3615b5963dae0fb1"
+      },
+      "ls4h": {
+        "file": "UNI_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "606e2d366156c2e476a9856e74021dd500d96b6c39ae3bfba5e89b137658b152"
+      }
+    },
+    {
+      "pair": "BNB/USDT",
+      "symbol_linear": "BNBUSDT",
+      "funding": {
+        "file": "BNB_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "bcab17e7ed2f893ae460beb05d9f1bb7731017593b413db5f95f167a88d46496"
+      },
+      "oi4h": {
+        "file": "BNB_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "ea05ab3fdd4c66e0b9cb8b73773dab3a71aa8a1125e5feec585582d77613850f"
+      },
+      "ls4h": {
+        "file": "BNB_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "dcb3b3d039ac2553e5385ff0e0e547112ec8b2ec736c5d75e880a8d514746145"
+      }
+    },
+    {
+      "pair": "DOT/USDT",
+      "symbol_linear": "DOTUSDT",
+      "funding": {
+        "file": "DOT_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "d68bdf63f8230c16ff735655e9d604c724255e669c56d9066e6a21d7125ddaab"
+      },
+      "oi4h": {
+        "file": "DOT_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "c3065c592039fc301fb96e8ffcdd129df5dc05a407e01fb8fc61d9c24505dbf2"
+      },
+      "ls4h": {
+        "file": "DOT_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "ae6ce9c9a1f042c801c51ce86173bc9212d8e09c712d907a94597e6ac235b5f8"
+      }
+    },
+    {
+      "pair": "FIL/USDT",
+      "symbol_linear": "FILUSDT",
+      "funding": {
+        "file": "FIL_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "d80031046e942b6e66b0722fc2d8bde8b59b2bad8f5af4e3f9ae9991bbb46e4b"
+      },
+      "oi4h": {
+        "file": "FIL_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "dab5ec1fa19ee1cda712d73d8b46c22b284a910afe05a084f00d9770e8397c02"
+      },
+      "ls4h": {
+        "file": "FIL_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "124d7b7db927c3dce2f6769058c45541b1851c48acc41871ff9eba550b4a43d7"
+      }
+    },
+    {
+      "pair": "BCH/USDT",
+      "symbol_linear": "BCHUSDT",
+      "funding": {
+        "file": "BCH_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "4d69568f0f8d0135cc8fe2552f001d310894bb47d3fd073d19d11679934480e9"
+      },
+      "oi4h": {
+        "file": "BCH_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "8a1adaedefe12d1107bfff4f1f4772d6260885ccf9910b0bd48821b5c065fe53"
+      },
+      "ls4h": {
+        "file": "BCH_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "7e0056b8a63f8c8a757dec546597e70da872fce032e1154f54160b62612e1dcf"
+      }
+    },
+    {
+      "pair": "XLM/USDT",
+      "symbol_linear": "XLMUSDT",
+      "funding": {
+        "file": "XLM_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "277b5ad603b076cc1434b8b151300fabe191d2fbb19226d83a7b0d846fdc1d87"
+      },
+      "oi4h": {
+        "file": "XLM_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "6cb73ce34bac52d5fa0c7c0596abf7954907506f3fa9b86394d9567acc601479"
+      },
+      "ls4h": {
+        "file": "XLM_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "98fdb029af4ce8bbf8408351587100a1e45e2ec6336aab5b9e4bf9b41eade545"
+      }
+    },
+    {
+      "pair": "ICP/USDT",
+      "symbol_linear": "ICPUSDT",
+      "funding": {
+        "file": "ICP_USDT-funding.csv.gz",
+        "rows": 3812,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "7342f8458d965c7954f0da9cd451090185bc29e77d2afe429b28890b3643c775"
+      },
+      "oi4h": {
+        "file": "ICP_USDT-oi4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "36e86564859c0650be99f4d2d951e8c3ae53183d75b506b104e9ab85499bc3ad"
+      },
+      "ls4h": {
+        "file": "ICP_USDT-ls4h.csv.gz",
+        "rows": 7623,
+        "first_utc": "2023-06-15T00:00:00+00:00",
+        "last_utc": "2026-12-06T08:00:00+00:00",
+        "monotonic_increasing": true,
+        "duplicates": 0,
+        "sha256": "83380266fcae98b44827b8ca6552297efec6f980431a4fa204ba8b895997cc5d"
+      }
+    }
+  ]
+}

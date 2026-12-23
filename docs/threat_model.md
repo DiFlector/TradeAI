@@ -1,4 +1,4 @@
-# Модель угроз (`tradeAI`)
+# Модель угроз (`TradeAI`)
 
 Документ подготовлен в рамках Этапа 0 [ROADMAP.md](../ROADMAP.md) согласно [AGENTS.md](../AGENTS.md).
 

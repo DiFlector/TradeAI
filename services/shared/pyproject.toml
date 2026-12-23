@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tradeai-shared"
 version = "0.1.0"
-description = "Общие контракты и проверки безопасности конфигурации tradeAI"
+description = "Общие контракты и проверки безопасности конфигурации TradeAI"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.7,<3.0",

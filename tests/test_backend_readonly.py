@@ -20,6 +20,11 @@ def test_backend_exposes_no_trading_mutation_routes() -> None:
         ("/api/v1/auth/login", "POST"),
         ("/api/v1/auth/logout", "POST"),
         ("/api/v1/settings", "PATCH"),
+        ("/api/v1/scanner/run", "POST"),
+        ("/api/v1/ai/quota/policy", "PATCH"),
+        ("/api/v1/ai/analyze/{symbol:path}", "POST"),
+        ("/api/v1/ai/chat/sessions", "POST"),
+        ("/api/v1/ai/chat/sessions/{session_id}/messages", "POST"),
     }
     mutating_methods = {"POST", "PUT", "PATCH", "DELETE"}
     for route in app.routes:
@@ -135,3 +140,207 @@ def test_candle_momentum_score_accumulates_through_zero() -> None:
     flat = [{"open": 100.0, "close": 100.04}, {"open": 100.04, "close": 100.0}]
     score_f, _ = compute_candle_momentum_score(flat, window=8)
     assert score_f == 0
+
+
+def _bybit_kline_response(url: str, rows: list[list[str]]) -> "httpx.Response":
+    import httpx
+
+    return httpx.Response(
+        200,
+        json={"retCode": 0, "retMsg": "OK", "result": {"list": rows}},
+        request=httpx.Request("GET", url),
+    )
+
+
+def test_fetch_bybit_candles_retries_after_timeout(monkeypatch) -> None:
+    import asyncio
+    import httpx
+    from tradeai_backend.clients import freqtrade_ro
+
+    freqtrade_ro.reset_market_caches()
+    calls = 0
+
+    class FakeClient:
+        is_closed = False
+
+        async def get(self, url: str, params: dict[str, str] | None = None) -> httpx.Response:
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise httpx.ConnectTimeout("dns stall")
+            return _bybit_kline_response(
+                url,
+                [
+                    ["1700014400000", "105.0", "108.0", "104.0", "107.0", "12.5"],
+                    ["1700000000000", "100.0", "106.0", "99.0", "105.0", "10.0"],
+                ],
+            )
+
+    monkeypatch.setattr(freqtrade_ro, "_get_bybit_client", lambda: FakeClient())
+    try:
+        res = asyncio.run(freqtrade_ro.fetch_bybit_candles("BTC/USDT", "4h", limit=20))
+        assert calls == 2
+        assert res["pair"] == "BTC/USDT"
+        assert res["last_price"] == 107.0
+        assert [c["time"] for c in res["candles"]] == [1700000000, 1700014400]
+    finally:
+        freqtrade_ro.reset_market_caches()
+
+
+def test_fetch_bybit_candles_falls_back_to_stale_cache_on_error(monkeypatch) -> None:
+    import asyncio
+    import time
+    import httpx
+    from tradeai_backend.clients import freqtrade_ro
+
+    freqtrade_ro.reset_market_caches()
+    should_fail = False
+
+    class FakeClient:
+        is_closed = False
+
+        async def get(self, url: str, params: dict[str, str] | None = None) -> httpx.Response:
+            if should_fail:
+                raise httpx.ConnectTimeout("dns stall")
+            return _bybit_kline_response(
+                url,
+                [
+                    ["1700014400000", "200.0", "210.0", "195.0", "205.0", "15.0"],
+                    ["1700000000000", "190.0", "202.0", "188.0", "200.0", "11.0"],
+                ],
+            )
+
+    monkeypatch.setattr(freqtrade_ro, "_get_bybit_client", lambda: FakeClient())
+    try:
+        first = asyncio.run(freqtrade_ro.fetch_bybit_candles("BTC/USDT", "4h", limit=20))
+        cache_key = ("BTC/USDT", "4h", 20)
+        ts_mono, cached_payload = freqtrade_ro._CANDLES_CACHE[cache_key]
+        freqtrade_ro._CANDLES_CACHE[cache_key] = (
+            ts_mono - (freqtrade_ro._CANDLES_CACHE_TTL_SECS + 5.0),
+            cached_payload,
+        )
+        assert (time.monotonic() - freqtrade_ro._CANDLES_CACHE[cache_key][0]) < freqtrade_ro._CANDLES_STALE_MAX_AGE_SECS
+
+        should_fail = True
+        fallback = asyncio.run(freqtrade_ro.fetch_bybit_candles("BTC/USDT", "4h", limit=20))
+        assert fallback["updated_at"] == first["updated_at"]
+        assert fallback["last_price"] == 205.0
+    finally:
+        freqtrade_ro.reset_market_caches()
+
+
+def test_fetch_bybit_candles_deduplicates_concurrent_requests(monkeypatch) -> None:
+    import asyncio
+    import httpx
+    from tradeai_backend.clients import freqtrade_ro
+
+    freqtrade_ro.reset_market_caches()
+    calls = 0
+
+    class FakeClient:
+        is_closed = False
+
+        async def get(self, url: str, params: dict[str, str] | None = None) -> httpx.Response:
+            nonlocal calls
+            calls += 1
+            await asyncio.sleep(0.05)
+            return _bybit_kline_response(
+                url,
+                [
+                    ["1700014400000", "300.0", "310.0", "298.0", "308.0", "20.0"],
+                    ["1700000000000", "295.0", "305.0", "290.0", "300.0", "18.0"],
+                ],
+            )
+
+    monkeypatch.setattr(freqtrade_ro, "_get_bybit_client", lambda: FakeClient())
+
+    async def _run() -> list[dict]:
+        return await asyncio.gather(
+            freqtrade_ro.fetch_bybit_candles("BTC/USDT", "4h", limit=20),
+            freqtrade_ro.fetch_bybit_candles("BTC/USDT", "4h", limit=20),
+            freqtrade_ro.fetch_bybit_candles("BTC/USDT", "4h", limit=20),
+        )
+
+    try:
+        results = asyncio.run(_run())
+        assert calls == 1
+        assert len(results) == 3
+        assert results[0] == results[1] == results[2]
+        assert results[0]["last_price"] == 308.0
+    finally:
+        freqtrade_ro.reset_market_caches()
+
+
+def test_fetch_bybit_market_pulse_skips_empty_cache_and_preserves_previous_values(
+    monkeypatch,
+) -> None:
+    import asyncio
+    import httpx
+    from tradeai_backend.clients import freqtrade_ro
+
+    freqtrade_ro.reset_market_caches()
+    pairs = ["BTC/USDT", "ETH/USDT"]
+    mode = "all_fail"
+    calls = 0
+
+    class FakeClient:
+        is_closed = False
+
+        async def get(self, url: str, params: dict[str, str] | None = None) -> httpx.Response:
+            nonlocal calls
+            calls += 1
+            sym = (params or {}).get("symbol", "")
+            if mode == "all_fail":
+                raise httpx.ConnectTimeout("dns stall")
+            if mode == "eth_fail" and sym == "ETHUSDT":
+                raise httpx.ConnectTimeout("eth timeout")
+            if sym == "BTCUSDT":
+                close_price = "110.0" if mode == "eth_fail" else "104.0"
+                return _bybit_kline_response(
+                    url,
+                    [
+                        ["1700014400000", "102.0", "112.0", "101.0", close_price, "10.0"],
+                        ["1700000000000", "100.0", "103.0", "99.0", "102.0", "10.0"],
+                    ],
+                )
+            return _bybit_kline_response(
+                url,
+                [
+                    ["1700014400000", "204.0", "208.0", "203.0", "206.0", "10.0"],
+                    ["1700000000000", "200.0", "205.0", "199.0", "204.0", "10.0"],
+                ],
+            )
+
+    monkeypatch.setattr(freqtrade_ro, "_get_bybit_client", lambda: FakeClient())
+    try:
+        # Сценарий A: все пары упали -> пустой ответ не кэшируется, восстановление работает сразу.
+        res_fail = asyncio.run(freqtrade_ro.fetch_bybit_market_pulse(pairs, timeframe="4h", window=8))
+        assert all(item["change_pct"] is None for item in res_fail["items"])
+        assert len(freqtrade_ro._PULSE_CACHE) == 0
+
+        calls_before_recover = calls
+        mode = "all_ok"
+        res_ok = asyncio.run(freqtrade_ro.fetch_bybit_market_pulse(pairs, timeframe="4h", window=8))
+        assert calls > calls_before_recover
+        by_pair_ok = {it["pair"]: it for it in res_ok["items"]}
+        assert by_pair_ok["BTC/USDT"]["change_pct"] == 4.0
+        assert by_pair_ok["ETH/USDT"]["change_pct"] == 3.0
+
+        # Сценарий B: после протухания TTL при падении ETH/USDT сохраняется прошлое значение ETH, а BTC обновляется.
+        cache_key = (tuple(pairs), "4h", 8)
+        ts_mono, ttl_secs, cached_payload = freqtrade_ro._PULSE_CACHE[cache_key]
+        freqtrade_ro._PULSE_CACHE[cache_key] = (
+            ts_mono - (ttl_secs + 5.0),
+            ttl_secs,
+            cached_payload,
+        )
+
+        mode = "eth_fail"
+        res_partial = asyncio.run(
+            freqtrade_ro.fetch_bybit_market_pulse(pairs, timeframe="4h", window=8)
+        )
+        by_pair_partial = {it["pair"]: it for it in res_partial["items"]}
+        assert by_pair_partial["BTC/USDT"]["change_pct"] == 10.0
+        assert by_pair_partial["ETH/USDT"]["change_pct"] == 3.0
+    finally:
+        freqtrade_ro.reset_market_caches()

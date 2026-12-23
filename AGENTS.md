@@ -53,10 +53,36 @@
 
 Сообщать, что создано или изменено, как это проверено, какие результаты получены и какие ограничения остались. Явно различать план, реализацию, симуляцию и фактическую торговлю. Не делать вывод о безопасности или прибыльности только на основании тестов.
 
-## Codebase Memory MCP
+## Codebase Memory MCP (`codebase_memory` / `codebase-memory-mcp`)
 
-- При разработке сначала используй подключённый `codebase_memory` MCP для навигации по символам и связям: `search_graph`, `trace_path`, `get_code_snippet`, `get_architecture`. Для точных строк, конфигураций и проверки полноты дополняй его `rg` и чтением файлов.
-- После существенных изменений учитывай обнаруженные связи и затронутые участки; выводы графа подтверждай исходным кодом. Если индекс неполный или устарел, обнови его через `index_repository` и укажи ограничения покрытия.
+- К агенту подключён локальный графовый MCP-сервер `codebase_memory` (`codebase-memory-mcp`), в индексе которого зарегистрирован проект **`tradeAI`** (корень `/srv/tradeAI`).
+- **При любой разработке, исследовании архитектуры, поиске зависимостей или рефакторинге сначала используй `codebase_memory` MCP** вместо слепого перебора файлов:
+  - `list_projects`, `index_status`, `check_index_coverage` — проверить наличие и актуальность индекса проекта `tradeAI`;
+  - `get_architecture` — быстро получить карту пакетов, маршрутов, entry points, границ и горячих точек (`aspects: ["overview", "routes"]` и др.);
+  - `search_graph`, `query_graph`, `search_code` — найти функции, классы, роуты, таблицы БД, переменные окружения и точные фрагменты кода;
+  - `trace_path` — построить цепочки вызовов (`inbound` / `outbound`) и оценить blast radius перед изменением критичных модулей;
+  - `get_file_outline`, `get_code_snippet` — точечно читать структуру файла и нужные символы без лишнего расхода контекста;
+  - `detect_changes` — проанализировать затронутые символы и связи по текущему `git diff`;
+  - `manage_adr` — фиксировать и читать архитектурные решения (ADR).
+- Для точных строк, конфигураций (`.json`, `.yml`, `.sql`, `.env.example`) и финальной проверки полноты дополняй граф поиском (`rg`) и прямым чтением файлов; выводы графа всегда подтверждай исходным кодом.
+- После существенных изменений структуры кода обновляй индекс через `index_repository` (для `/srv/tradeAI`) и указывай ограничения покрытия, если они есть.
+
+## TradeAI MCP (`tradeai`)
+
+- К агенту подключён специализированный MCP-сервер **`tradeai`** (`services/mcp-server/tradeai_mcp/server.py`, локальный `stdio` JSON-RPC 2.0, без сторонних зависимостей, обращается к локальному `http://127.0.0.1:8100`).
+- **Этот MCP можно и нужно использовать** при работе с проектом `tradeAI` для получения актуального состояния системы, аналитики и безопасного взаимодействия с `dry-run` контуром — вместо ручных `curl`-запросов и прямого SQL-чтения:
+  - **Сводные AI-брифы** (рекомендуемая точка входа): `tradeai_get_full_overview` (полный срез системы за 1 вызов), `tradeai_get_symbol_dossier` (полное досье по одной паре).
+  - **Система и безопасность**: `tradeai_get_health`, `tradeai_get_system_status`, `tradeai_get_runtime_settings`, `tradeai_verify_config_guard`.
+  - **Портфель и сделки dry-run**: `tradeai_get_portfolio_summary`, `tradeai_list_trades`.
+  - **Риск-контур**: `tradeai_get_risk_admission`, `tradeai_get_risk_context`, `tradeai_list_risk_events`.
+  - **Рынок и сканер**: `tradeai_get_market_pulse`, `tradeai_get_market_candles`, `tradeai_get_scanner_latest`, `tradeai_get_scanner_run`, `tradeai_get_scanner_symbol`, `tradeai_trigger_scanner_run`.
+  - **Новости и сентимент**: `tradeai_list_news`, `tradeai_get_news_sentiment_summary`.
+  - **AI-аналитика, Watchlist и квоты LLM**: `tradeai_evaluate_ai_gate`, `tradeai_list_ai_analyses`, `tradeai_trigger_ai_analysis`, `tradeai_list_ai_watchlist`, `tradeai_get_ai_quota`, `tradeai_update_ai_quota_policy`.
+  - **Чат с встроенным AI-аналитиком**: `tradeai_list_chat_sessions`, `tradeai_create_chat_session`, `tradeai_get_chat_session`, `tradeai_send_chat_message`, `tradeai_update_chat_session_model`, `tradeai_delete_chat_session`.
+  - **Исследования и данные**: `tradeai_list_data_quality_reports`, `tradeai_list_experiments`.
+  - **Безопасное управление dry-run контуром**: `tradeai_update_runtime_settings`, `tradeai_set_kill_switch`.
+  - **MCP Resources и Prompts**: ресурсы `tradeai://{overview,portfolio,risk/admission,scanner/latest,news/sentiment,settings}` и промпты `daily_market_brief`, `symbol_deep_dive`, `risk_audit`.
+- **Границы безопасности `tradeai` MCP**: работает строго в контуре `dry_run: true` + `trading_mode: spot`; физически не содержит инструментов размещения/изменения/отмены реальных ордеров, включения live, плеча/маржи, вывода средств или чтения секретов. Все мутирующие действия подписываются короткоживущей локальной сессией с аудит-именем `diflector_mcp` (фиксируется в `app.risk_events` / `updated_by`) и могут быть полностью заблокированы флагом `TRADEAI_MCP_READ_ONLY=true`. Все временные метки автоматически дублируются в **МСК (`Europe/Moscow`, `UTC+3`)**.
 
 ## Текущая реализация, запуск и эксплуатация
 

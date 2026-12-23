@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tradeai-ai-worker"
 version = "0.1.0"
-description = "Микросервис контроля качества данных, исследований и ML-экспериментов tradeAI"
+description = "Микросервис контроля качества данных, исследований и ML-экспериментов TradeAI"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.0,<3.0",

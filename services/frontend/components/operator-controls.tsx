@@ -176,6 +176,7 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
   const [maxDailyLoss, setMaxDailyLoss] = useState(initialSettings.max_daily_loss_pct)
   const [maxDrawdown, setMaxDrawdown] = useState(initialSettings.max_drawdown_pct)
   const [autoRefresh, setAutoRefresh] = useState(initialSettings.auto_refresh_sec)
+  const [aiMode, setAiMode] = useState(initialSettings.ai_signal_mode)
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -196,6 +197,7 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
           max_daily_loss_pct: Number(maxDailyLoss),
           max_drawdown_pct: Number(maxDrawdown),
           auto_refresh_sec: Number(autoRefresh),
+          ai_signal_mode: aiMode,
         }),
       })
       if (!res.ok) {
@@ -206,6 +208,7 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
       const updated = (await res.json()) as RuntimeSettings
       setKillSwitch(updated.kill_switch_active)
       setEntriesEnabled(updated.dry_run_entries_enabled)
+      setAiMode(updated.ai_signal_mode)
       setFeedback("Настройки сохранены и записаны в журнал аудита.")
       router.refresh()
     } catch {
@@ -270,13 +273,13 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <label className="block text-xs text-muted-foreground" htmlFor="set-open">
-              Макс. открытых позиций (1–10)
+              Макс. открытых позиций (1–20)
             </label>
             <input
               id="set-open"
               type="number"
               min={1}
-              max={10}
+              max={20}
               step={1}
               value={maxOpenTrades}
               onChange={(e) => setMaxOpenTrades(Number(e.target.value))}
@@ -331,6 +334,18 @@ export function OperatorSettingsPanel({ initialSettings }: OperatorSettingsPanel
               className="w-full border bg-background px-2.5 py-1.5 font-mono text-xs outline-none focus:border-ring"
             />
           </div>
+        </div>
+
+        <div className="space-y-1">
+          <label className="block text-xs text-muted-foreground" htmlFor="set-ai-mode">Режим AI для виртуальных входов</label>
+          <select id="set-ai-mode" value={aiMode} onChange={(e) => setAiMode(e.target.value as RuntimeSettings["ai_signal_mode"])} className="w-full max-w-sm border bg-background px-2.5 py-1.5 text-xs outline-none focus:border-ring">
+            <option value="hybrid">Гибрид: Confluence + AI-рукав</option>
+            <option value="confluence">Накопительный скоринг (Confluence + AI)</option>
+            <option value="veto">AI-фильтр технического сигнала</option>
+            <option value="signal">AI-инициатор входа</option>
+            <option value="off">Только техническая стратегия</option>
+          </select>
+          <p className="text-xs text-muted-foreground">Фактический вход возможен только после всех проверок риска.</p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

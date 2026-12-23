@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "tradeai": {
+      "command": "python3",
+      "args": [
+        "-u",
+        "/srv/tradeAI/services/mcp-server/tradeai_mcp/server.py"
+      ],
+      "env": {
+        "TRADEAI_API_URL": "http://127.0.0.1:8100",
+        "TRADEAI_ENV_FILE": "/srv/tradeAI/.env",
+        "TRADEAI_REPO_ROOT": "/srv/tradeAI",
+        "PYTHONPATH": "/srv/tradeAI/services/mcp-server"
+      }
+    },
+    "codebase_memory": {
+      "command": "/home/diflector/.local/bin/codebase-memory-mcp",
+      "args": [
+        "--ui=false"
+      ],
+      "env": {
+        "CBM_ALLOWED_ROOT": "/srv/tradeAI"
+      }
+    }
+  }
+}

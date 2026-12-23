@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
+import logging
+import math
+import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
@@ -21,14 +25,24 @@ from tradeai_backend.auth import (
 )
 from tradeai_backend.clients.freqtrade_ro import (
     BYBIT_INTERVAL_MAP,
+    close_http_clients,
     fetch_bybit_candles,
     fetch_bybit_market_pulse,
+    fetch_bybit_spot_instruments,
     fetch_freqtrade_balance,
     fetch_freqtrade_open_trades,
     ping_freqtrade,
 )
 from tradeai_backend.config import settings
+
+logger = logging.getLogger(__name__)
 from tradeai_backend.db import check_db_health, get_db_connection, get_engine
+from tradeai_backend.routers.ai import router as ai_router
+from tradeai_backend.routers.news import router as news_router
+from tradeai_backend.routers.operator_logs import router as operator_logs_router
+from tradeai_backend.routers.risk_admission import router as risk_admission_router
+from tradeai_backend.routers.risk_context import router as risk_context_router
+from tradeai_backend.routers.scanner import router as scanner_router
 from tradeai_shared.config_guard import (
     ConfigGuardError,
     SafetyReport,
@@ -118,11 +132,25 @@ def require_operator(operator: str | None = Depends(get_optional_operator)) -> s
 async def lifespan(_app: FastAPI):
     _, report = _load_safety_state()
     _record_backend_heartbeat(report)
-    yield
+    collector_task: asyncio.Task[None] | None = None
+    if not os.getenv("PYTEST_CURRENT_TEST") and os.getenv("ENABLE_RISK_COLLECTOR", "false").lower() in ("1", "true", "yes"):
+        from tradeai_backend.risk_evidence_collector import run_collector
+
+        collector_task = asyncio.create_task(run_collector())
+    try:
+        yield
+    finally:
+        if collector_task is not None:
+            collector_task.cancel()
+            try:
+                await collector_task
+            except asyncio.CancelledError:
+                pass
+        await close_http_clients()
 
 
 app = FastAPI(
-    title="tradeAI Observability & Dry-Run Control API",
+    title="TradeAI Observability & Dry-Run Control API",
     version="0.1.0",
     root_path=settings.root_path,
     description=(
@@ -215,6 +243,7 @@ def get_runtime_settings(
                 max_daily_loss_pct,
                 max_drawdown_pct,
                 auto_refresh_sec,
+                ai_signal_mode,
                 updated_by,
                 updated_at
             FROM app.runtime_settings
@@ -223,25 +252,33 @@ def get_runtime_settings(
         )
     ).mappings().first()
 
-    if row is None:
-        return RuntimeSettingsResponse(
-            kill_switch_active=False,
-            dry_run_entries_enabled=True,
-            max_open_trades=1,
-            max_daily_loss_pct=3.0,
-            max_drawdown_pct=10.0,
-            auto_refresh_sec=15,
-            dry_run=True,
-            trading_mode="spot",
-            updated_by="system",
-            updated_at=None,
-        )
+    _require_complete_runtime_settings(row)
 
     return RuntimeSettingsResponse(
         **dict(row),
         dry_run=True,
         trading_mode="spot",
     )
+
+
+def _require_complete_runtime_settings(row: Any) -> None:
+    """При повреждении настроек ни один клиент не получает разрешающие значения по умолчанию."""
+    valid = row is not None
+    if valid:
+        try:
+            valid = (
+                type(row["kill_switch_active"]) is bool
+                and type(row["dry_run_entries_enabled"]) is bool
+                and row["ai_signal_mode"] in ("off", "veto", "signal", "confluence", "hybrid")
+                and type(row["max_open_trades"]) is int and 1 <= row["max_open_trades"] <= 20
+                and type(row["auto_refresh_sec"]) is int and 5 <= row["auto_refresh_sec"] <= 300
+                and math.isfinite(float(row["max_daily_loss_pct"])) and 0.5 <= float(row["max_daily_loss_pct"]) <= 20
+                and math.isfinite(float(row["max_drawdown_pct"])) and 1 <= float(row["max_drawdown_pct"]) <= 50
+            )
+        except (KeyError, TypeError, ValueError):
+            valid = False
+    if not valid:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Настройки контура отсутствуют или повреждены; новые входы запрещены.")
 
 
 @app.patch("/api/v1/settings", response_model=RuntimeSettingsResponse)
@@ -260,21 +297,16 @@ def update_runtime_settings(
                     max_open_trades,
                     max_daily_loss_pct,
                     max_drawdown_pct,
-                    auto_refresh_sec
+                    auto_refresh_sec,
+                    ai_signal_mode
                 FROM app.runtime_settings
-                WHERE id = 1
+                WHERE id = 1 FOR UPDATE
                 """
             )
         ).mappings().first()
 
-        base = dict(current) if current else {
-            "kill_switch_active": False,
-            "dry_run_entries_enabled": True,
-            "max_open_trades": 1,
-            "max_daily_loss_pct": 3.0,
-            "max_drawdown_pct": 10.0,
-            "auto_refresh_sec": 15,
-        }
+        _require_complete_runtime_settings(current)
+        base = dict(current)
         merged = {**base, **updates}
 
         # Если включён Kill Switch, новые виртуальные входы автоматически блокируются
@@ -292,6 +324,7 @@ def update_runtime_settings(
                     max_daily_loss_pct,
                     max_drawdown_pct,
                     auto_refresh_sec,
+                    ai_signal_mode,
                     updated_by,
                     updated_at
                 )
@@ -303,6 +336,7 @@ def update_runtime_settings(
                     :max_daily_loss_pct,
                     :max_drawdown_pct,
                     :auto_refresh_sec,
+                    :ai_signal_mode,
                     :updated_by,
                     NOW()
                 )
@@ -314,6 +348,7 @@ def update_runtime_settings(
                     max_daily_loss_pct = EXCLUDED.max_daily_loss_pct,
                     max_drawdown_pct = EXCLUDED.max_drawdown_pct,
                     auto_refresh_sec = EXCLUDED.auto_refresh_sec,
+                    ai_signal_mode = EXCLUDED.ai_signal_mode,
                     updated_by = EXCLUDED.updated_by,
                     updated_at = NOW()
                 RETURNING
@@ -323,6 +358,7 @@ def update_runtime_settings(
                     max_daily_loss_pct,
                     max_drawdown_pct,
                     auto_refresh_sec,
+                    ai_signal_mode,
                     updated_by,
                     updated_at
                 """
@@ -390,7 +426,7 @@ async def system_status(conn: Connection = Depends(get_db_connection)) -> System
         ),
     ]
 
-    kill_switch_active = False
+    kill_switch_active: bool | None = None
     try:
         hb_rows = conn.execute(
             text(
@@ -408,13 +444,13 @@ async def system_status(conn: Connection = Depends(get_db_connection)) -> System
         rs_row = conn.execute(
             text("SELECT kill_switch_active FROM app.runtime_settings WHERE id = 1")
         ).first()
-        if rs_row is not None:
-            kill_switch_active = bool(rs_row[0])
+        if rs_row is not None and type(rs_row[0]) is bool:
+            kill_switch_active = rs_row[0]
     except Exception:
         pass
 
     return SystemStatusResponse(
-        status="ok" if (db_ok and report.ok) else "degraded",
+        status="ok" if (db_ok and report.ok and kill_switch_active is not None) else "degraded",
         environment=report.environment,
         dry_run=report.dry_run,
         trading_mode=report.trading_mode,
@@ -531,12 +567,24 @@ async def portfolio_summary(
     starting_balance = float(redacted_cfg.get("dry_run_wallet") or 1000.0)
     max_open_trades = int(redacted_cfg.get("max_open_trades") or 10)
 
+    max_daily_loss_pct = 3.0
+    max_drawdown_pct = 10.0
+    kill_switch_active = False
     try:
         rs_row = conn.execute(
-            text("SELECT max_open_trades FROM app.runtime_settings WHERE id = 1")
+            text(
+                "SELECT max_open_trades, max_daily_loss_pct, max_drawdown_pct, kill_switch_active "
+                "FROM app.runtime_settings WHERE id = 1"
+            )
         ).first()
-        if rs_row is not None and rs_row[0] is not None:
-            max_open_trades = int(rs_row[0])
+        if rs_row is not None:
+            if rs_row[0] is not None:
+                max_open_trades = int(rs_row[0])
+            if rs_row[1] is not None:
+                max_daily_loss_pct = float(rs_row[1])
+            if rs_row[2] is not None:
+                max_drawdown_pct = float(rs_row[2])
+            kill_switch_active = bool(rs_row[3])
     except Exception:
         pass
 
@@ -549,7 +597,7 @@ async def portfolio_summary(
                 SELECT
                     id, pair, is_open, amount, open_rate, close_rate,
                     close_profit, close_profit_abs, stake_amount, strategy,
-                    open_date, close_date
+                    open_date, close_date, stop_loss, fee_open
                 FROM freqtrade.trades
                 ORDER BY is_open DESC, id DESC
                 LIMIT :limit
@@ -559,8 +607,11 @@ async def portfolio_summary(
         ).mappings()
         db_trades = [dict(r) for r in rows]
 
-    ft_open_list = await fetch_freqtrade_open_trades()
-    ft_balance = await fetch_freqtrade_balance()
+    ft_open_list, ft_balance, instruments_map = await asyncio.gather(
+        fetch_freqtrade_open_trades(),
+        fetch_freqtrade_balance(),
+        fetch_bybit_spot_instruments(),
+    )
 
     ft_open_by_id: dict[int, dict[str, Any]] = {}
     if ft_open_list:
@@ -612,12 +663,34 @@ async def portfolio_summary(
             else:
                 loss_count += 1
 
+        stop_loss_val = float(row["stop_loss"]) if row.get("stop_loss") is not None else None
+        fee_open_val = float(row["fee_open"]) if row.get("fee_open") is not None else None
+        if is_open and ft_open_by_id.get(int(row["id"])):
+            ft_live = ft_open_by_id[int(row["id"])]
+            if ft_live.get("stop_loss_abs") is not None:
+                stop_loss_val = float(ft_live["stop_loss_abs"])
+        open_rate_f = float(row["open_rate"] or 0.0)
+        sl_pct = (
+            round(((stop_loss_val - open_rate_f) / open_rate_f) * 100.0, 2)
+            if (stop_loss_val is not None and open_rate_f > 0)
+            else None
+        )
+        inst = instruments_map.get(str(row["pair"]).replace("/", ""), {})
+        base_row = {k: v for k, v in row.items() if k not in ("stop_loss", "fee_open")}
+
         live_trades.append(
             LiveTradeItem(
-                **row,
+                **base_row,
                 current_rate=cur_rate,
                 current_profit_pct=cur_profit_pct,
                 current_profit_abs=cur_profit_abs,
+                stop_loss=stop_loss_val,
+                stop_loss_pct=sl_pct,
+                fee_open=fee_open_val,
+                min_qty=inst.get("min_qty"),
+                min_notional_usdt=inst.get("min_notional_usdt"),
+                tick_size=inst.get("tick_size"),
+                step_size=inst.get("step_size"),
             )
         )
 
@@ -635,6 +708,12 @@ async def portfolio_summary(
         if ft_balance.get("total") is not None:
             total_balance = float(ft_balance["total"])
             in_trades_value = max(0.0, total_balance - free_balance)
+
+    if total_balance > 0:
+        for lt in live_trades:
+            if lt.is_open:
+                pos_val = lt.stake_amount + (lt.current_profit_abs or 0.0)
+                lt.portfolio_share_pct = round((pos_val / total_balance) * 100.0, 2)
 
     total_profit_abs = total_balance - starting_balance
     total_profit_pct = (
@@ -658,9 +737,116 @@ async def portfolio_summary(
         win_rate_pct=win_rate_pct,
         total_profit_abs=round(total_profit_abs, 2),
         total_profit_pct=round(total_profit_pct, 2),
+        max_daily_loss_pct=max_daily_loss_pct,
+        max_drawdown_pct=max_drawdown_pct,
+        kill_switch_active=kill_switch_active,
         trades=live_trades,
         updated_at=datetime.now(timezone.utc),
     )
+
+
+def _sleeve_key_from_enter_tag(enter_tag: str | None) -> str:
+    from tradeai_shared.sleeve_policy import sleeve_from_tag
+
+    return sleeve_from_tag(enter_tag) or "s1_liq5m_softshock"
+
+
+@app.get("/api/v1/portfolio/sleeves")
+async def portfolio_sleeves(conn: Connection = Depends(get_db_connection)) -> dict[str, Any]:
+    """Read-only отчёт по раздельным виртуальным бюджетам рукавов мульти-стратегии."""
+    from tradeai_shared.sleeve_policy import SLEEVE_SPECS
+
+    redacted_cfg, _ = _load_safety_state()
+    total_wallet = float(redacted_cfg.get("dry_run_wallet") or 100.0)
+    stats: dict[str, dict[str, Any]] = {
+        spec.key: {
+            "sleeve": spec.key,
+            "title": spec.title,
+            "description": spec.description,
+            "allocated_budget_usdt": round(total_wallet * spec.weight, 2),
+            "max_slots": spec.max_slots,
+            "realized_pnl_usdt": 0.0,
+            "in_trades_stake_usdt": 0.0,
+            "equity_usdt": round(total_wallet * spec.weight, 2),
+            "free_budget_usdt": round(total_wallet * spec.weight, 2),
+            "open_trades": 0,
+            "closed_trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate_pct": None,
+            "gross_win_usdt": 0.0,
+            "gross_loss_usdt": 0.0,
+            "profit_factor": None,
+            "shadow_or_taken_signals_24h": 0,
+        }
+        for spec in SLEEVE_SPECS
+    }
+
+    if conn.execute(text("SELECT to_regclass('freqtrade.trades')")).scalar() is not None:
+        rows = conn.execute(
+            text(
+                """
+                SELECT enter_tag, is_open, stake_amount, close_profit_abs, close_profit
+                FROM freqtrade.trades
+                """
+            )
+        ).mappings()
+        for r in rows:
+            s_key = _sleeve_key_from_enter_tag(r["enter_tag"])
+            item = stats[s_key]
+            stake = float(r["stake_amount"] or 0.0)
+            if r["is_open"]:
+                item["open_trades"] += 1
+                item["in_trades_stake_usdt"] += stake
+            else:
+                item["closed_trades"] += 1
+                pnl = float(r["close_profit_abs"] or 0.0)
+                item["realized_pnl_usdt"] += pnl
+                if pnl > 0 or (r["close_profit"] is not None and float(r["close_profit"]) > 0):
+                    item["wins"] += 1
+                    item["gross_win_usdt"] += max(0.0, pnl)
+                else:
+                    item["losses"] += 1
+                    item["gross_loss_usdt"] += abs(min(0.0, pnl))
+
+    if conn.execute(text("SELECT to_regclass('freqtrade.strategy_sleeve_signals')")).scalar() is not None:
+        sig_rows = conn.execute(
+            text(
+                """
+                SELECT sleeve, COUNT(*)::int AS cnt
+                FROM freqtrade.strategy_sleeve_signals
+                WHERE created_at >= NOW() - INTERVAL '24 hours'
+                GROUP BY sleeve
+                """
+            )
+        ).mappings()
+        for sr in sig_rows:
+            if sr["sleeve"] in stats:
+                stats[sr["sleeve"]]["shadow_or_taken_signals_24h"] = int(sr["cnt"])
+
+    out = []
+    for spec in SLEEVE_SPECS:
+        it = stats[spec.key]
+        equity = max(0.0, it["allocated_budget_usdt"] + it["realized_pnl_usdt"])
+        free = max(0.0, equity - it["in_trades_stake_usdt"])
+        closed = it["closed_trades"]
+        gw, gl = it["gross_win_usdt"], it["gross_loss_usdt"]
+        pf = round(gw / gl, 2) if gl > 1e-9 else (None if gw == 0 else 99.0)
+        it["realized_pnl_usdt"] = round(it["realized_pnl_usdt"], 4)
+        it["in_trades_stake_usdt"] = round(it["in_trades_stake_usdt"], 4)
+        it["equity_usdt"] = round(equity, 4)
+        it["free_budget_usdt"] = round(free, 4)
+        it["win_rate_pct"] = round((it["wins"] / closed) * 100.0, 1) if closed > 0 else None
+        it["profit_factor"] = pf
+        it.pop("gross_win_usdt", None)
+        it.pop("gross_loss_usdt", None)
+        out.append(it)
+
+    return {
+        "total_wallet_usdt": round(total_wallet, 2),
+        "sleeves": out,
+        "updated_at": datetime.now(timezone.utc),
+    }
 
 
 @app.get("/api/v1/market/candles", response_model=MarketCandlesResponse)
@@ -684,6 +870,13 @@ async def market_candles(
     try:
         data = await fetch_bybit_candles(pair=pair, timeframe=timeframe, limit=limit)
     except Exception as exc:
+        logger.warning(
+            "Ошибка получения свечей Bybit (%s, %s): %s: %s",
+            pair,
+            timeframe,
+            type(exc).__name__,
+            exc,
+        )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"Не удалось получить свечи Bybit ({type(exc).__name__}).",
@@ -702,3 +895,11 @@ async def market_pulse(timeframe: str = "4h") -> MarketPulseResponse:
         )
     data = await fetch_bybit_market_pulse(pairs=report.pair_whitelist, timeframe=timeframe)
     return MarketPulseResponse(**data)
+
+
+app.include_router(scanner_router)
+app.include_router(risk_admission_router)
+app.include_router(risk_context_router)
+app.include_router(news_router)
+app.include_router(ai_router)
+app.include_router(operator_logs_router)

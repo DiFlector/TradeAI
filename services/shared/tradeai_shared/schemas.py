@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -21,7 +21,7 @@ class SystemStatusResponse(BaseModel):
     dry_run: bool
     trading_mode: str
     read_only_api: bool = True
-    kill_switch_active: bool = False
+    kill_switch_active: bool | None = None
     pair_whitelist: list[str] = Field(default_factory=list)
     services: list[ServiceHealthItem] = Field(default_factory=list)
     config_snapshot: dict[str, Any] = Field(default_factory=dict)
@@ -105,6 +105,7 @@ class RuntimeSettingsResponse(BaseModel):
     max_daily_loss_pct: float
     max_drawdown_pct: float
     auto_refresh_sec: int
+    ai_signal_mode: Literal["off", "veto", "signal", "confluence", "hybrid"] = "off"
     dry_run: bool = True
     trading_mode: str = "spot"
     updated_by: str = "system"
@@ -114,10 +115,11 @@ class RuntimeSettingsResponse(BaseModel):
 class RuntimeSettingsUpdate(BaseModel):
     kill_switch_active: bool | None = None
     dry_run_entries_enabled: bool | None = None
-    max_open_trades: int | None = Field(default=None, ge=1, le=10)
+    max_open_trades: int | None = Field(default=None, ge=1, le=20)
     max_daily_loss_pct: float | None = Field(default=None, ge=0.5, le=20.0)
     max_drawdown_pct: float | None = Field(default=None, ge=1.0, le=50.0)
     auto_refresh_sec: int | None = Field(default=None, ge=5, le=300)
+    ai_signal_mode: Literal["off", "veto", "signal", "confluence", "hybrid"] | None = None
 
 
 class CandleItem(BaseModel):
@@ -156,6 +158,14 @@ class LiveTradeItem(TradeRecord):
     current_rate: float | None = None
     current_profit_pct: float | None = None
     current_profit_abs: float | None = None
+    stop_loss: float | None = None
+    stop_loss_pct: float | None = None
+    portfolio_share_pct: float | None = None
+    fee_open: float | None = None
+    min_qty: float | None = None
+    min_notional_usdt: float | None = None
+    tick_size: float | None = None
+    step_size: float | None = None
 
 
 class PortfolioSummaryResponse(BaseModel):
@@ -172,5 +182,8 @@ class PortfolioSummaryResponse(BaseModel):
     win_rate_pct: float | None = None
     total_profit_abs: float
     total_profit_pct: float
+    max_daily_loss_pct: float = 3.0
+    max_drawdown_pct: float = 10.0
+    kill_switch_active: bool = False
     trades: list[LiveTradeItem] = Field(default_factory=list)
     updated_at: datetime

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "bot_name": "tradeai-research-micro-spot-10usdt",
+  "trading_mode": "spot",
+  "dry_run": true,
+  "dry_run_wallet": 10,
+  "stake_currency": "USDT",
+  "stake_amount": 8,
+  "tradable_balance_ratio": 0.99,
+  "max_open_trades": 1,
+  "timeframe": "1h",
+  "fee": 0.001,
+  "entry_pricing": {
+    "price_side": "same",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exit_pricing": {
+    "price_side": "same",
+    "use_order_book": false,
+    "order_book_top": 1
+  },
+  "exchange": {
+    "name": "bybit",
+    "key": "",
+    "secret": "",
+    "password": "",
+    "pair_whitelist": [
+      "XRP/USDT"
+    ],
+    "pair_blacklist": []
+  },
+  "pairlists": [
+    {
+      "method": "StaticPairList"
+    }
+  ],
+  "api_server": {
+    "enabled": false,
+    "listen_ip_address": "127.0.0.1",
+    "listen_port": 8080
+  },
+  "force_entry_enable": false
+}

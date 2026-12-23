@@ -95,3 +95,11 @@ SELECT format('GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA app TO %I, %
 SELECT format('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA app TO %I, %I', :'backend_user', :'ai_worker_user');
 \gexec
 EOSQL
+
+# Применяем дополнительные миграции схемы app (если смонтированы)
+if [ -d /migrations ]; then
+  for migration in /migrations/*.sql; do
+    [ -f "$migration" ] || continue
+    psql -v ON_ERROR_STOP=1 -v backend_user="$BACKEND_DB_USER" -v ai_worker_user="$AI_WORKER_DB_USER" -v freqtrade_user="$FREQTRADE_DB_USER" --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f "$migration"
+  done
+fi

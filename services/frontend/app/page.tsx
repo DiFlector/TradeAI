@@ -1,4 +1,6 @@
+import Link from "next/link"
 import { headers } from "next/headers"
+export const metadata = { title: "TradeAI - Обзор" }
 import {
   Activity,
   Database,
@@ -7,18 +9,27 @@ import {
   ShieldCheck,
 } from "lucide-react"
 
+import { AppNav } from "@/components/app-nav"
 import { LivePortfolioAndChart } from "@/components/live-portfolio-and-chart"
 import {
   OperatorAuthBar,
   OperatorSettingsPanel,
 } from "@/components/operator-controls"
+import { OperatorLogFeed } from "@/components/operator-log-feed"
+import { PortfolioPositionsTable } from "@/components/portfolio-positions-table"
+import { RiskAdmissionPanel } from "@/components/risk-admission"
 import {
+  getAIQuota,
   getAuthStatus,
   getDataQualityReports,
   getExperiments,
+  getNewsSentimentSummary,
+  getOperatorLogs,
   getPortfolioSummary,
   getRiskEvents,
+  getRiskAdmission,
   getRuntimeSettings,
+  getScannerLatest,
   getSystemStatus,
 } from "@/lib/api"
 
@@ -123,25 +134,46 @@ export default async function HomePage() {
   const reqHeaders = await headers()
   const cookieHeader = reqHeaders.get("cookie") || ""
 
-  const [system, riskEvents, experiments, dqReports, portfolio, auth, runtimeSettings] =
-    await Promise.all([
-      getSystemStatus(),
-      getRiskEvents(),
-      getExperiments(),
-      getDataQualityReports(),
-      getPortfolioSummary(),
-      getAuthStatus(cookieHeader),
-      getRuntimeSettings(),
-    ])
+  const [
+    system,
+    riskEvents,
+    riskAdmission,
+    experiments,
+    dqReports,
+    portfolio,
+    auth,
+    runtimeSettings,
+    scanner,
+    newsSummary,
+    quotaItems,
+    operatorLogs,
+  ] = await Promise.all([
+    getSystemStatus(),
+    getRiskEvents(),
+    getRiskAdmission(),
+    getExperiments(),
+    getDataQualityReports(),
+    getPortfolioSummary(),
+    getAuthStatus(cookieHeader),
+    getRuntimeSettings(),
+    getScannerLatest("4h"),
+    getNewsSentimentSummary(),
+    getAIQuota(),
+    getOperatorLogs(cookieHeader, 150),
+  ])
 
   const latestExperiments = experiments.slice(0, 5)
+  const top3Scanner = scanner.items.slice(0, 3)
+  const primaryGeminiQuota = quotaItems.find((q) => q.policy.provider === "gemini")
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 px-6 py-8">
+    <div className="min-h-screen bg-background text-foreground">
+      <AppNav quotaItems={quotaItems} />
+      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-5 lg:flex-nowrap">
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">
-            tradeAI · Панель наблюдаемости
+            TradeAI · Панель наблюдаемости
           </h1>
           <p className="text-sm text-muted-foreground">
             Исследовательский AI-трейдер Bybit · время: МСК (UTC+3)
@@ -161,8 +193,7 @@ export default async function HomePage() {
 
       {!system ? (
         <section className="border border-destructive/30 bg-destructive/5 p-5 text-sm">
-          Не удалось подключиться к <code>backend</code> API. Проверьте статус контейнеров{" "}
-          <code>docker compose ps</code>.
+          Не удалось подключиться к backend API. Проверьте статус контейнеров.
         </section>
       ) : (
         <>
@@ -197,11 +228,11 @@ export default async function HomePage() {
                 <ShieldAlert className="size-4" />
               </div>
               <p className="mt-2 text-xl font-semibold">
-                {system.kill_switch_active ? "АКТИВЕН" : "Выключен"}
+                {system.kill_switch_active === null ? "Неизвестно" : system.kill_switch_active ? "АКТИВЕН" : "Выключен"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {runtimeSettings
-                  ? `Виртуальные входы: ${runtimeSettings.dry_run_entries_enabled ? "вкл" : "выкл"}`
+                  ? `Разрешение оператора: ${runtimeSettings.dry_run_entries_enabled ? "вкл" : "выкл"}`
                   : "Управление ордерами отключено"}
               </p>
             </div>
@@ -219,6 +250,68 @@ export default async function HomePage() {
               </p>
             </div>
           </section>
+
+          <section className="grid gap-4 md:grid-cols-3">
+            <Link href="/scanner" className="border bg-card p-4 transition-colors hover:border-foreground/50">
+              <div className="font-mono text-[11px] uppercase text-muted-foreground">Топ-3 AI Сканера (4ч)</div>
+              <div className="mt-2 space-y-1 font-mono text-xs">
+                {top3Scanner.length === 0 ? (
+                  <div className="text-muted-foreground">Нет данных сканера</div>
+                ) : (
+                  top3Scanner.map((it) => (
+                    <div key={it.symbol} className="flex items-center justify-between">
+                      <span className="font-semibold">{it.symbol}</span>
+                      <span>
+                        {it.score.toFixed(1)}/100 · {it.market_regime}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Link>
+
+            <Link href="/news" className="border bg-card p-4 transition-colors hover:border-foreground/50">
+              <div className="font-mono text-[11px] uppercase text-muted-foreground">Fear &amp; Greed и Новости</div>
+              <div className="mt-2 flex items-baseline gap-2 font-mono">
+                <span className="text-xl font-semibold">
+                  {newsSummary?.fear_greed_value ?? "—"}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {newsSummary?.fear_greed_label || "Нет данных"}
+                </span>
+              </div>
+              <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                24ч: +{newsSummary?.positive_24h ?? 0} / {newsSummary?.neutral_24h ?? 0} / -
+                {newsSummary?.negative_24h ?? 0} · high: {newsSummary?.high_impact_24h ?? 0}
+              </p>
+            </Link>
+
+            <Link href="/assistant" className="border bg-card p-4 transition-colors hover:border-foreground/50">
+              <div className="font-mono text-[11px] uppercase text-muted-foreground">Квота ИИ (Чат / Резерв авто)</div>
+              {primaryGeminiQuota ? (
+                <div className="mt-2 space-y-1 font-mono text-xs">
+                  <div>
+                    Чат:{" "}
+                    <span className="font-semibold">
+                      {primaryGeminiQuota.decision.chat_rpd_remaining}/{primaryGeminiQuota.decision.chat_rpd_limit}
+                    </span>{" "}
+                    RPD
+                  </div>
+                  <div className="text-amber-500">
+                    Резерв авто: {primaryGeminiQuota.decision.auto_rpd_reserved} RPD
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Сброс: {primaryGeminiQuota.decision.next_reset_msk}
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-2 text-xs text-muted-foreground">Нет данных квот</p>
+              )}
+            </Link>
+          </section>
+
+          <RiskAdmissionPanel initialAdmission={riskAdmission} autoRefreshSec={runtimeSettings?.auto_refresh_sec ?? 15} />
+          <PortfolioPositionsTable portfolio={portfolio} />
 
           {auth.authenticated && runtimeSettings && (
             <OperatorSettingsPanel initialSettings={runtimeSettings} />
@@ -256,6 +349,13 @@ export default async function HomePage() {
             pairWhitelist={system.pair_whitelist}
             autoRefreshSec={runtimeSettings?.auto_refresh_sec ?? 15}
           />
+
+          {auth.authenticated && (
+            <OperatorLogFeed
+              initialData={operatorLogs}
+              autoRefreshSec={runtimeSettings?.auto_refresh_sec ?? 15}
+            />
+          )}
 
           <section className="space-y-3">
             <h2 className="text-base font-semibold">Эксперименты и модели</h2>
@@ -428,6 +528,7 @@ export default async function HomePage() {
           </section>
         </>
       )}
-    </main>
+      </main>
+    </div>
   )
 }

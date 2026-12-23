@@ -1,0 +1,3687 @@
+{
+  "generated_at_utc": "2026-12-07T20:11:37.357118+00:00",
+  "elapsed_secs": 63.07,
+  "scanner_v2_vs_v3_vs_v4": {
+    "dev": {
+      "total_bars": 109800,
+      "versions": {
+        "score_v2": {
+          "spearman_24h": -0.0283,
+          "spearman_72h": -0.0304,
+          "q5_mean_24h_pct": 0.258,
+          "q1_mean_24h_pct": 0.18,
+          "q5_minus_q1_24h_pct": 0.078,
+          "q5_minus_q1_72h_pct": 0.175,
+          "ge52_bars": 45974,
+          "ge52_mean_24h_pct": 0.213,
+          "ge52_mean_72h_pct": 0.548,
+          "ge52_bad_postdrop_share_pct": 5.71
+        },
+        "score_v3": {
+          "spearman_24h": -0.034,
+          "spearman_72h": -0.031,
+          "q5_mean_24h_pct": 0.226,
+          "q1_mean_24h_pct": 0.293,
+          "q5_minus_q1_24h_pct": -0.067,
+          "q5_minus_q1_72h_pct": -0.027,
+          "ge52_bars": 55396,
+          "ge52_mean_24h_pct": 0.132,
+          "ge52_mean_72h_pct": 0.419,
+          "ge52_bad_postdrop_share_pct": 7.98
+        },
+        "score_v4": {
+          "spearman_24h": -0.032,
+          "spearman_72h": -0.0272,
+          "q5_mean_24h_pct": 0.22,
+          "q1_mean_24h_pct": 0.321,
+          "q5_minus_q1_24h_pct": -0.1,
+          "q5_minus_q1_72h_pct": -0.103,
+          "ge52_bars": 52159,
+          "ge52_mean_24h_pct": 0.165,
+          "ge52_mean_72h_pct": 0.469,
+          "ge52_bad_postdrop_share_pct": 3.34
+        }
+      }
+    },
+    "oos_2026": {
+      "total_bars": 39960,
+      "versions": {
+        "score_v2": {
+          "spearman_24h": -0.0305,
+          "spearman_72h": -0.0125,
+          "q5_mean_24h_pct": 0.034,
+          "q1_mean_24h_pct": -0.081,
+          "q5_minus_q1_24h_pct": 0.115,
+          "q5_minus_q1_72h_pct": 0.501,
+          "ge52_bars": 13199,
+          "ge52_mean_24h_pct": -0.054,
+          "ge52_mean_72h_pct": -0.198,
+          "ge52_bad_postdrop_share_pct": 5.36
+        },
+        "score_v3": {
+          "spearman_24h": -0.021,
+          "spearman_72h": -0.0071,
+          "q5_mean_24h_pct": -0.055,
+          "q1_mean_24h_pct": -0.127,
+          "q5_minus_q1_24h_pct": 0.071,
+          "q5_minus_q1_72h_pct": 0.233,
+          "ge52_bars": 16758,
+          "ge52_mean_24h_pct": -0.042,
+          "ge52_mean_72h_pct": -0.272,
+          "ge52_bad_postdrop_share_pct": 7.1
+        },
+        "score_v4": {
+          "spearman_24h": -0.022,
+          "spearman_72h": -0.0035,
+          "q5_mean_24h_pct": -0.054,
+          "q1_mean_24h_pct": -0.052,
+          "q5_minus_q1_24h_pct": -0.002,
+          "q5_minus_q1_72h_pct": 0.219,
+          "ge52_bars": 15778,
+          "ge52_mean_24h_pct": -0.026,
+          "ge52_mean_72h_pct": -0.22,
+          "ge52_bad_postdrop_share_pct": 2.72
+        }
+      }
+    },
+    "crash_6d": {
+      "total_bars": 620,
+      "versions": {
+        "score_v2": {
+          "spearman_24h": 0.0788,
+          "spearman_72h": -0.1791,
+          "q5_mean_24h_pct": -2.634,
+          "q1_mean_24h_pct": -3.54,
+          "q5_minus_q1_24h_pct": 0.906,
+          "q5_minus_q1_72h_pct": -5.433,
+          "ge52_bars": 121,
+          "ge52_mean_24h_pct": -3.047,
+          "ge52_mean_72h_pct": -12.852,
+          "ge52_bad_postdrop_share_pct": 3.31
+        },
+        "score_v3": {
+          "spearman_24h": 0.1046,
+          "spearman_72h": -0.086,
+          "q5_mean_24h_pct": -2.19,
+          "q1_mean_24h_pct": -4.15,
+          "q5_minus_q1_24h_pct": 1.959,
+          "q5_minus_q1_72h_pct": -5.162,
+          "ge52_bars": 165,
+          "ge52_mean_24h_pct": -2.314,
+          "ge52_mean_72h_pct": -11.89,
+          "ge52_bad_postdrop_share_pct": 8.48
+        },
+        "score_v4": {
+          "spearman_24h": 0.1263,
+          "spearman_72h": -0.0779,
+          "q5_mean_24h_pct": -2.331,
+          "q1_mean_24h_pct": -3.925,
+          "q5_minus_q1_24h_pct": 1.594,
+          "q5_minus_q1_72h_pct": -5.013,
+          "ge52_bars": 152,
+          "ge52_mean_24h_pct": -2.342,
+          "ge52_mean_72h_pct": -11.837,
+          "ge52_bad_postdrop_share_pct": 0.66
+        }
+      }
+    }
+  },
+  "portfolio_comparison": {
+    "wallet_1000": {
+      "config": {
+        "wallet": 1000.0,
+        "stake": 50.0,
+        "max_open": 20,
+        "max_slots": 10
+      },
+      "costs": {
+        "base": {
+          "benchmarks": {
+            "BuyHold_BTC": {
+              "dev": {
+                "net_profit_usdt": 1859.59,
+                "ret_pct": 185.96,
+                "max_dd_pct": 32.03
+              },
+              "oos_2026": {
+                "net_profit_usdt": -325.91,
+                "ret_pct": -32.59,
+                "max_dd_pct": 39.52
+              },
+              "crash_6d": {
+                "net_profit_usdt": -261.04,
+                "ret_pct": -26.1,
+                "max_dd_pct": 27.83
+              }
+            },
+            "BuyHold_EW_20": {
+              "dev": {
+                "net_profit_usdt": 898.6,
+                "ret_pct": 89.86,
+                "max_dd_pct": 55.83
+              },
+              "oos_2026": {
+                "net_profit_usdt": -395.26,
+                "ret_pct": -39.53,
+                "max_dd_pct": 47.53
+              },
+              "crash_6d": {
+                "net_profit_usdt": -188.93,
+                "ret_pct": -18.89,
+                "max_dd_pct": 19.87
+              }
+            }
+          },
+          "variants": {
+            "B0_baseline_tiered_softshock": {
+              "dev": {
+                "trades": 1031,
+                "trades_per_day": 1.13,
+                "net_profit_usdt": 418.94,
+                "ret_pct": 41.89,
+                "max_dd_pct": 8.72,
+                "sharpe": 1.31,
+                "pf": 1.31,
+                "win_rate_pct": 44.4,
+                "avg_hold_h": 50.6,
+                "time_in_market_pct": 57.0,
+                "fees_usdt": 103.49
+              },
+              "oos_2026": {
+                "trades": 157,
+                "trades_per_day": 0.47,
+                "net_profit_usdt": 127.86,
+                "ret_pct": 9.01,
+                "max_dd_pct": 2.21,
+                "sharpe": 1.54,
+                "pf": 1.94,
+                "win_rate_pct": 52.2,
+                "avg_hold_h": 52.8,
+                "time_in_market_pct": 22.4,
+                "fees_usdt": 15.83
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -8.71,
+                "ret_pct": -0.56,
+                "max_dd_pct": 0.56,
+                "sharpe": -10.15,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.49
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 128,
+                  "trades_per_day": 0.7,
+                  "net_profit_usdt": 97.32,
+                  "ret_pct": 9.73,
+                  "max_dd_pct": 2.0,
+                  "sharpe": 2.39,
+                  "pf": 1.66,
+                  "win_rate_pct": 50.0,
+                  "avg_hold_h": 53.2,
+                  "time_in_market_pct": 54.4,
+                  "fees_usdt": 12.9
+                },
+                "2024_H1": {
+                  "trades": 226,
+                  "trades_per_day": 1.25,
+                  "net_profit_usdt": 92.38,
+                  "ret_pct": 8.42,
+                  "max_dd_pct": 4.37,
+                  "sharpe": 1.49,
+                  "pf": 1.33,
+                  "win_rate_pct": 47.3,
+                  "avg_hold_h": 56.9,
+                  "time_in_market_pct": 66.6,
+                  "fees_usdt": 22.68
+                },
+                "2024_H2": {
+                  "trades": 267,
+                  "trades_per_day": 1.46,
+                  "net_profit_usdt": 69.76,
+                  "ret_pct": 5.88,
+                  "max_dd_pct": 8.72,
+                  "sharpe": 0.9,
+                  "pf": 1.16,
+                  "win_rate_pct": 38.2,
+                  "avg_hold_h": 45.2,
+                  "time_in_market_pct": 69.6,
+                  "fees_usdt": 26.76
+                },
+                "2025_H1": {
+                  "trades": 198,
+                  "trades_per_day": 1.1,
+                  "net_profit_usdt": 98.52,
+                  "ret_pct": 7.84,
+                  "max_dd_pct": 6.21,
+                  "sharpe": 1.29,
+                  "pf": 1.36,
+                  "win_rate_pct": 45.5,
+                  "avg_hold_h": 46.3,
+                  "time_in_market_pct": 44.9,
+                  "fees_usdt": 19.89
+                },
+                "2025_H2": {
+                  "trades": 212,
+                  "trades_per_day": 1.16,
+                  "net_profit_usdt": 67.4,
+                  "ret_pct": 4.99,
+                  "max_dd_pct": 3.47,
+                  "sharpe": 1.03,
+                  "pf": 1.27,
+                  "win_rate_pct": 44.8,
+                  "avg_hold_h": 53.3,
+                  "time_in_market_pct": 49.3,
+                  "fees_usdt": 21.26
+                },
+                "2026_OOS": {
+                  "trades": 157,
+                  "trades_per_day": 0.47,
+                  "net_profit_usdt": 127.86,
+                  "ret_pct": 9.01,
+                  "max_dd_pct": 2.21,
+                  "sharpe": 1.54,
+                  "pf": 1.94,
+                  "win_rate_pct": 52.2,
+                  "avg_hold_h": 52.8,
+                  "time_in_market_pct": 22.4,
+                  "fees_usdt": 15.83
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -8.71,
+                  "ret_pct": -0.56,
+                  "max_dd_pct": 0.56,
+                  "sharpe": -10.15,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.49
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 119.8095,
+                "blocked_min_notional": 0,
+                "blocked_stop_notional": 0,
+                "skipped_tp_fills": 0,
+                "open_positions_end_count": 0,
+                "open_positions_end": [],
+                "ending_free_cash_usdt": 1538.09,
+                "ending_equity_usdt": 1538.09
+              }
+            },
+            "V2_b0_postdrop_quality_veto": {
+              "dev": {
+                "trades": 1031,
+                "trades_per_day": 1.13,
+                "net_profit_usdt": 406.03,
+                "ret_pct": 40.6,
+                "max_dd_pct": 8.72,
+                "sharpe": 1.27,
+                "pf": 1.3,
+                "win_rate_pct": 44.2,
+                "avg_hold_h": 50.6,
+                "time_in_market_pct": 57.0,
+                "fees_usdt": 103.48
+              },
+              "oos_2026": {
+                "trades": 157,
+                "trades_per_day": 0.47,
+                "net_profit_usdt": 127.86,
+                "ret_pct": 9.09,
+                "max_dd_pct": 2.23,
+                "sharpe": 1.54,
+                "pf": 1.94,
+                "win_rate_pct": 52.2,
+                "avg_hold_h": 52.8,
+                "time_in_market_pct": 22.4,
+                "fees_usdt": 15.83
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -8.71,
+                "ret_pct": -0.57,
+                "max_dd_pct": 0.57,
+                "sharpe": -10.15,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.49
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 128,
+                  "trades_per_day": 0.7,
+                  "net_profit_usdt": 97.32,
+                  "ret_pct": 9.73,
+                  "max_dd_pct": 2.0,
+                  "sharpe": 2.39,
+                  "pf": 1.66,
+                  "win_rate_pct": 50.0,
+                  "avg_hold_h": 53.2,
+                  "time_in_market_pct": 54.4,
+                  "fees_usdt": 12.9
+                },
+                "2024_H1": {
+                  "trades": 226,
+                  "trades_per_day": 1.25,
+                  "net_profit_usdt": 92.38,
+                  "ret_pct": 8.42,
+                  "max_dd_pct": 4.37,
+                  "sharpe": 1.49,
+                  "pf": 1.33,
+                  "win_rate_pct": 47.3,
+                  "avg_hold_h": 56.9,
+                  "time_in_market_pct": 66.6,
+                  "fees_usdt": 22.68
+                },
+                "2024_H2": {
+                  "trades": 267,
+                  "trades_per_day": 1.46,
+                  "net_profit_usdt": 69.76,
+                  "ret_pct": 5.88,
+                  "max_dd_pct": 8.72,
+                  "sharpe": 0.9,
+                  "pf": 1.16,
+                  "win_rate_pct": 38.2,
+                  "avg_hold_h": 45.2,
+                  "time_in_market_pct": 69.6,
+                  "fees_usdt": 26.76
+                },
+                "2025_H1": {
+                  "trades": 198,
+                  "trades_per_day": 1.1,
+                  "net_profit_usdt": 90.56,
+                  "ret_pct": 7.21,
+                  "max_dd_pct": 6.81,
+                  "sharpe": 1.19,
+                  "pf": 1.33,
+                  "win_rate_pct": 44.9,
+                  "avg_hold_h": 46.6,
+                  "time_in_market_pct": 44.9,
+                  "fees_usdt": 19.88
+                },
+                "2025_H2": {
+                  "trades": 212,
+                  "trades_per_day": 1.16,
+                  "net_profit_usdt": 62.45,
+                  "ret_pct": 4.65,
+                  "max_dd_pct": 3.84,
+                  "sharpe": 0.97,
+                  "pf": 1.25,
+                  "win_rate_pct": 44.3,
+                  "avg_hold_h": 52.9,
+                  "time_in_market_pct": 49.3,
+                  "fees_usdt": 21.25
+                },
+                "2026_OOS": {
+                  "trades": 157,
+                  "trades_per_day": 0.47,
+                  "net_profit_usdt": 127.86,
+                  "ret_pct": 9.09,
+                  "max_dd_pct": 2.23,
+                  "sharpe": 1.54,
+                  "pf": 1.94,
+                  "win_rate_pct": 52.2,
+                  "avg_hold_h": 52.8,
+                  "time_in_market_pct": 22.4,
+                  "fees_usdt": 15.83
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -8.71,
+                  "ret_pct": -0.57,
+                  "max_dd_pct": 0.57,
+                  "sharpe": -10.15,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.49
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 119.7966,
+                "blocked_min_notional": 0,
+                "blocked_stop_notional": 0,
+                "skipped_tp_fills": 0,
+                "open_positions_end_count": 0,
+                "open_positions_end": [],
+                "ending_free_cash_usdt": 1525.18,
+                "ending_equity_usdt": 1525.18
+              }
+            },
+            "B1_baseline_confluence_4": {
+              "dev": {
+                "trades": 767,
+                "trades_per_day": 0.84,
+                "net_profit_usdt": 263.74,
+                "ret_pct": 26.37,
+                "max_dd_pct": 10.39,
+                "sharpe": 0.91,
+                "pf": 1.29,
+                "win_rate_pct": 44.3,
+                "avg_hold_h": 49.0,
+                "time_in_market_pct": 45.4,
+                "fees_usdt": 76.94
+              },
+              "oos_2026": {
+                "trades": 146,
+                "trades_per_day": 0.44,
+                "net_profit_usdt": 159.11,
+                "ret_pct": 12.59,
+                "max_dd_pct": 1.83,
+                "sharpe": 1.89,
+                "pf": 2.45,
+                "win_rate_pct": 53.4,
+                "avg_hold_h": 48.8,
+                "time_in_market_pct": 23.3,
+                "fees_usdt": 14.76
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -8.71,
+                "ret_pct": -0.61,
+                "max_dd_pct": 0.61,
+                "sharpe": -10.15,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.49
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 98,
+                  "trades_per_day": 0.54,
+                  "net_profit_usdt": -0.12,
+                  "ret_pct": -0.01,
+                  "max_dd_pct": 2.94,
+                  "sharpe": 0.02,
+                  "pf": 1.0,
+                  "win_rate_pct": 39.8,
+                  "avg_hold_h": 48.6,
+                  "time_in_market_pct": 42.8,
+                  "fees_usdt": 9.8
+                },
+                "2024_H1": {
+                  "trades": 134,
+                  "trades_per_day": 0.74,
+                  "net_profit_usdt": 64.49,
+                  "ret_pct": 6.45,
+                  "max_dd_pct": 4.05,
+                  "sharpe": 1.34,
+                  "pf": 1.43,
+                  "win_rate_pct": 47.8,
+                  "avg_hold_h": 55.4,
+                  "time_in_market_pct": 51.8,
+                  "fees_usdt": 13.46
+                },
+                "2024_H2": {
+                  "trades": 161,
+                  "trades_per_day": 0.88,
+                  "net_profit_usdt": -17.72,
+                  "ret_pct": -1.67,
+                  "max_dd_pct": 10.1,
+                  "sharpe": -0.28,
+                  "pf": 0.93,
+                  "win_rate_pct": 35.4,
+                  "avg_hold_h": 41.5,
+                  "time_in_market_pct": 44.1,
+                  "fees_usdt": 16.08
+                },
+                "2025_H1": {
+                  "trades": 166,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 92.79,
+                  "ret_pct": 8.88,
+                  "max_dd_pct": 5.67,
+                  "sharpe": 1.33,
+                  "pf": 1.47,
+                  "win_rate_pct": 46.4,
+                  "avg_hold_h": 50.7,
+                  "time_in_market_pct": 39.7,
+                  "fees_usdt": 16.69
+                },
+                "2025_H2": {
+                  "trades": 208,
+                  "trades_per_day": 1.14,
+                  "net_profit_usdt": 132.09,
+                  "ret_pct": 11.67,
+                  "max_dd_pct": 5.23,
+                  "sharpe": 1.66,
+                  "pf": 1.61,
+                  "win_rate_pct": 49.5,
+                  "avg_hold_h": 49.3,
+                  "time_in_market_pct": 48.6,
+                  "fees_usdt": 20.92
+                },
+                "2026_OOS": {
+                  "trades": 146,
+                  "trades_per_day": 0.44,
+                  "net_profit_usdt": 159.11,
+                  "ret_pct": 12.59,
+                  "max_dd_pct": 1.83,
+                  "sharpe": 1.89,
+                  "pf": 2.45,
+                  "win_rate_pct": 53.4,
+                  "avg_hold_h": 48.8,
+                  "time_in_market_pct": 23.3,
+                  "fees_usdt": 14.76
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -8.71,
+                  "ret_pct": -0.61,
+                  "max_dd_pct": 0.61,
+                  "sharpe": -10.15,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.49
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 92.1924,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 1414.14
+              }
+            },
+            "V1_b1_postdrop_quality_veto": {
+              "dev": {
+                "trades": 755,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": 258.77,
+                "ret_pct": 25.88,
+                "max_dd_pct": 10.48,
+                "sharpe": 0.9,
+                "pf": 1.29,
+                "win_rate_pct": 44.2,
+                "avg_hold_h": 49.1,
+                "time_in_market_pct": 45.3,
+                "fees_usdt": 75.74
+              },
+              "oos_2026": {
+                "trades": 146,
+                "trades_per_day": 0.44,
+                "net_profit_usdt": 159.11,
+                "ret_pct": 12.64,
+                "max_dd_pct": 1.84,
+                "sharpe": 1.89,
+                "pf": 2.45,
+                "win_rate_pct": 53.4,
+                "avg_hold_h": 48.8,
+                "time_in_market_pct": 23.3,
+                "fees_usdt": 14.76
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -8.71,
+                "ret_pct": -0.61,
+                "max_dd_pct": 0.61,
+                "sharpe": -10.15,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.49
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 96,
+                  "trades_per_day": 0.52,
+                  "net_profit_usdt": 1.13,
+                  "ret_pct": 0.11,
+                  "max_dd_pct": 2.94,
+                  "sharpe": 0.07,
+                  "pf": 1.01,
+                  "win_rate_pct": 39.6,
+                  "avg_hold_h": 48.3,
+                  "time_in_market_pct": 42.8,
+                  "fees_usdt": 9.6
+                },
+                "2024_H1": {
+                  "trades": 132,
+                  "trades_per_day": 0.73,
+                  "net_profit_usdt": 67.55,
+                  "ret_pct": 6.75,
+                  "max_dd_pct": 4.05,
+                  "sharpe": 1.41,
+                  "pf": 1.46,
+                  "win_rate_pct": 48.5,
+                  "avg_hold_h": 56.1,
+                  "time_in_market_pct": 51.8,
+                  "fees_usdt": 13.26
+                },
+                "2024_H2": {
+                  "trades": 159,
+                  "trades_per_day": 0.87,
+                  "net_profit_usdt": -21.11,
+                  "ret_pct": -1.98,
+                  "max_dd_pct": 10.19,
+                  "sharpe": -0.34,
+                  "pf": 0.91,
+                  "win_rate_pct": 34.6,
+                  "avg_hold_h": 41.3,
+                  "time_in_market_pct": 43.9,
+                  "fees_usdt": 15.88
+                },
+                "2025_H1": {
+                  "trades": 165,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 94.6,
+                  "ret_pct": 9.05,
+                  "max_dd_pct": 5.5,
+                  "sharpe": 1.35,
+                  "pf": 1.48,
+                  "win_rate_pct": 46.7,
+                  "avg_hold_h": 50.9,
+                  "time_in_market_pct": 39.6,
+                  "fees_usdt": 16.59
+                },
+                "2025_H2": {
+                  "trades": 203,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 124.4,
+                  "ret_pct": 10.97,
+                  "max_dd_pct": 4.73,
+                  "sharpe": 1.61,
+                  "pf": 1.58,
+                  "win_rate_pct": 49.3,
+                  "avg_hold_h": 49.8,
+                  "time_in_market_pct": 48.5,
+                  "fees_usdt": 20.41
+                },
+                "2026_OOS": {
+                  "trades": 146,
+                  "trades_per_day": 0.44,
+                  "net_profit_usdt": 159.11,
+                  "ret_pct": 12.64,
+                  "max_dd_pct": 1.84,
+                  "sharpe": 1.89,
+                  "pf": 2.45,
+                  "win_rate_pct": 53.4,
+                  "avg_hold_h": 48.8,
+                  "time_in_market_pct": 23.3,
+                  "fees_usdt": 14.76
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -8.71,
+                  "ret_pct": -0.61,
+                  "max_dd_pct": 0.61,
+                  "sharpe": -10.15,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.49
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 90.9877,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 1409.17
+              }
+            },
+            "V3_b1_plus_vol_recovery_transition": {
+              "dev": {
+                "trades": 987,
+                "trades_per_day": 1.08,
+                "net_profit_usdt": 294.3,
+                "ret_pct": 29.42,
+                "max_dd_pct": 9.66,
+                "sharpe": 0.89,
+                "pf": 1.23,
+                "win_rate_pct": 44.0,
+                "avg_hold_h": 52.8,
+                "time_in_market_pct": 61.4,
+                "fees_usdt": 98.97
+              },
+              "oos_2026": {
+                "trades": 203,
+                "trades_per_day": 0.61,
+                "net_profit_usdt": 175.09,
+                "ret_pct": 13.51,
+                "max_dd_pct": 2.63,
+                "sharpe": 1.91,
+                "pf": 1.97,
+                "win_rate_pct": 50.7,
+                "avg_hold_h": 54.7,
+                "time_in_market_pct": 46.5,
+                "fees_usdt": 20.47
+              },
+              "crash_6d": {
+                "trades": 7,
+                "trades_per_day": 1.17,
+                "net_profit_usdt": -13.85,
+                "ret_pct": -0.94,
+                "max_dd_pct": 0.94,
+                "sharpe": -13.94,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 23.4,
+                "time_in_market_pct": 58.3,
+                "fees_usdt": 0.69
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 115,
+                  "trades_per_day": 0.63,
+                  "net_profit_usdt": 51.15,
+                  "ret_pct": 5.11,
+                  "max_dd_pct": 2.46,
+                  "sharpe": 1.55,
+                  "pf": 1.38,
+                  "win_rate_pct": 44.3,
+                  "avg_hold_h": 51.6,
+                  "time_in_market_pct": 51.4,
+                  "fees_usdt": 11.55
+                },
+                "2024_H1": {
+                  "trades": 199,
+                  "trades_per_day": 1.1,
+                  "net_profit_usdt": 18.05,
+                  "ret_pct": 1.71,
+                  "max_dd_pct": 7.69,
+                  "sharpe": 0.33,
+                  "pf": 1.06,
+                  "win_rate_pct": 42.7,
+                  "avg_hold_h": 58.4,
+                  "time_in_market_pct": 67.1,
+                  "fees_usdt": 19.91
+                },
+                "2024_H2": {
+                  "trades": 206,
+                  "trades_per_day": 1.13,
+                  "net_profit_usdt": 43.74,
+                  "ret_pct": 4.08,
+                  "max_dd_pct": 9.57,
+                  "sharpe": 0.73,
+                  "pf": 1.16,
+                  "win_rate_pct": 41.3,
+                  "avg_hold_h": 49.3,
+                  "time_in_market_pct": 67.3,
+                  "fees_usdt": 20.64
+                },
+                "2025_H1": {
+                  "trades": 220,
+                  "trades_per_day": 1.22,
+                  "net_profit_usdt": 106.4,
+                  "ret_pct": 9.52,
+                  "max_dd_pct": 7.47,
+                  "sharpe": 1.28,
+                  "pf": 1.39,
+                  "win_rate_pct": 46.8,
+                  "avg_hold_h": 55.0,
+                  "time_in_market_pct": 61.0,
+                  "fees_usdt": 22.1
+                },
+                "2025_H2": {
+                  "trades": 247,
+                  "trades_per_day": 1.35,
+                  "net_profit_usdt": 76.6,
+                  "ret_pct": 6.29,
+                  "max_dd_pct": 5.72,
+                  "sharpe": 0.95,
+                  "pf": 1.24,
+                  "win_rate_pct": 44.5,
+                  "avg_hold_h": 49.7,
+                  "time_in_market_pct": 60.1,
+                  "fees_usdt": 24.76
+                },
+                "2026_OOS": {
+                  "trades": 203,
+                  "trades_per_day": 0.61,
+                  "net_profit_usdt": 175.09,
+                  "ret_pct": 13.51,
+                  "max_dd_pct": 2.63,
+                  "sharpe": 1.91,
+                  "pf": 1.97,
+                  "win_rate_pct": 50.7,
+                  "avg_hold_h": 54.7,
+                  "time_in_market_pct": 46.5,
+                  "fees_usdt": 20.47
+                },
+                "2026_Crash_6d": {
+                  "trades": 7,
+                  "trades_per_day": 1.17,
+                  "net_profit_usdt": -13.85,
+                  "ret_pct": -0.94,
+                  "max_dd_pct": 0.94,
+                  "sharpe": -13.94,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 23.4,
+                  "time_in_market_pct": 58.3,
+                  "fees_usdt": 0.69
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 120.1289,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 1458.77
+              }
+            },
+            "V4_b0_plus_vol_recovery_transition": {
+              "dev": {
+                "trades": 1266,
+                "trades_per_day": 1.39,
+                "net_profit_usdt": 438.67,
+                "ret_pct": 43.86,
+                "max_dd_pct": 8.49,
+                "sharpe": 1.2,
+                "pf": 1.25,
+                "win_rate_pct": 43.8,
+                "avg_hold_h": 53.1,
+                "time_in_market_pct": 67.8,
+                "fees_usdt": 127.01
+              },
+              "oos_2026": {
+                "trades": 214,
+                "trades_per_day": 0.64,
+                "net_profit_usdt": 142.66,
+                "ret_pct": 9.9,
+                "max_dd_pct": 1.96,
+                "sharpe": 1.57,
+                "pf": 1.69,
+                "win_rate_pct": 50.0,
+                "avg_hold_h": 57.0,
+                "time_in_market_pct": 44.6,
+                "fees_usdt": 21.54
+              },
+              "crash_6d": {
+                "trades": 7,
+                "trades_per_day": 1.17,
+                "net_profit_usdt": -13.85,
+                "ret_pct": -0.87,
+                "max_dd_pct": 0.87,
+                "sharpe": -13.94,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 23.4,
+                "time_in_market_pct": 58.3,
+                "fees_usdt": 0.69
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 145,
+                  "trades_per_day": 0.79,
+                  "net_profit_usdt": 141.61,
+                  "ret_pct": 14.16,
+                  "max_dd_pct": 2.04,
+                  "sharpe": 3.05,
+                  "pf": 1.87,
+                  "win_rate_pct": 51.0,
+                  "avg_hold_h": 52.9,
+                  "time_in_market_pct": 61.6,
+                  "fees_usdt": 14.64
+                },
+                "2024_H1": {
+                  "trades": 290,
+                  "trades_per_day": 1.6,
+                  "net_profit_usdt": 60.35,
+                  "ret_pct": 5.27,
+                  "max_dd_pct": 5.31,
+                  "sharpe": 0.8,
+                  "pf": 1.15,
+                  "win_rate_pct": 44.5,
+                  "avg_hold_h": 58.0,
+                  "time_in_market_pct": 73.9,
+                  "fees_usdt": 29.05
+                },
+                "2024_H2": {
+                  "trades": 315,
+                  "trades_per_day": 1.72,
+                  "net_profit_usdt": 125.95,
+                  "ret_pct": 10.47,
+                  "max_dd_pct": 8.49,
+                  "sharpe": 1.37,
+                  "pf": 1.26,
+                  "win_rate_pct": 41.6,
+                  "avg_hold_h": 49.8,
+                  "time_in_market_pct": 79.3,
+                  "fees_usdt": 31.62
+                },
+                "2025_H1": {
+                  "trades": 258,
+                  "trades_per_day": 1.43,
+                  "net_profit_usdt": 113.63,
+                  "ret_pct": 8.54,
+                  "max_dd_pct": 7.41,
+                  "sharpe": 1.25,
+                  "pf": 1.32,
+                  "win_rate_pct": 46.1,
+                  "avg_hold_h": 51.5,
+                  "time_in_market_pct": 61.9,
+                  "fees_usdt": 25.91
+                },
+                "2025_H2": {
+                  "trades": 258,
+                  "trades_per_day": 1.41,
+                  "net_profit_usdt": -2.61,
+                  "ret_pct": -0.18,
+                  "max_dd_pct": 5.66,
+                  "sharpe": 0.02,
+                  "pf": 0.98,
+                  "win_rate_pct": 39.5,
+                  "avg_hold_h": 53.2,
+                  "time_in_market_pct": 62.2,
+                  "fees_usdt": 25.79
+                },
+                "2026_OOS": {
+                  "trades": 214,
+                  "trades_per_day": 0.64,
+                  "net_profit_usdt": 142.66,
+                  "ret_pct": 9.9,
+                  "max_dd_pct": 1.96,
+                  "sharpe": 1.57,
+                  "pf": 1.69,
+                  "win_rate_pct": 50.0,
+                  "avg_hold_h": 57.0,
+                  "time_in_market_pct": 44.6,
+                  "fees_usdt": 21.54
+                },
+                "2026_Crash_6d": {
+                  "trades": 7,
+                  "trades_per_day": 1.17,
+                  "net_profit_usdt": -13.85,
+                  "ret_pct": -0.87,
+                  "max_dd_pct": 0.87,
+                  "sharpe": -13.94,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 23.4,
+                  "time_in_market_pct": 58.3,
+                  "fees_usdt": 0.69
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 149.2338,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 1570.7
+              }
+            }
+          }
+        },
+        "stress": {
+          "benchmarks": {
+            "BuyHold_BTC": {
+              "dev": {
+                "net_profit_usdt": 1851.01,
+                "ret_pct": 185.1,
+                "max_dd_pct": 32.03
+              },
+              "oos_2026": {
+                "net_profit_usdt": -327.93,
+                "ret_pct": -32.79,
+                "max_dd_pct": 39.52
+              },
+              "crash_6d": {
+                "net_profit_usdt": -263.26,
+                "ret_pct": -26.33,
+                "max_dd_pct": 27.83
+              }
+            },
+            "BuyHold_EW_20": {
+              "dev": {
+                "net_profit_usdt": 892.91,
+                "ret_pct": 89.29,
+                "max_dd_pct": 55.83
+              },
+              "oos_2026": {
+                "net_profit_usdt": -397.08,
+                "ret_pct": -39.71,
+                "max_dd_pct": 47.53
+              },
+              "crash_6d": {
+                "net_profit_usdt": -191.37,
+                "ret_pct": -19.14,
+                "max_dd_pct": 19.87
+              }
+            }
+          },
+          "variants": {
+            "B0_baseline_tiered_softshock": {
+              "dev": {
+                "trades": 1031,
+                "trades_per_day": 1.13,
+                "net_profit_usdt": 263.29,
+                "ret_pct": 26.33,
+                "max_dd_pct": 9.72,
+                "sharpe": 0.85,
+                "pf": 1.18,
+                "win_rate_pct": 43.9,
+                "avg_hold_h": 50.6,
+                "time_in_market_pct": 57.0,
+                "fees_usdt": 258.34
+              },
+              "oos_2026": {
+                "trades": 157,
+                "trades_per_day": 0.47,
+                "net_profit_usdt": 103.96,
+                "ret_pct": 8.23,
+                "max_dd_pct": 2.67,
+                "sharpe": 1.29,
+                "pf": 1.71,
+                "win_rate_pct": 50.3,
+                "avg_hold_h": 52.8,
+                "time_in_market_pct": 22.4,
+                "fees_usdt": 39.5
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -9.43,
+                "ret_pct": -0.69,
+                "max_dd_pct": 0.69,
+                "sharpe": -9.95,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 1.23
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 128,
+                  "trades_per_day": 0.7,
+                  "net_profit_usdt": 77.86,
+                  "ret_pct": 7.79,
+                  "max_dd_pct": 2.02,
+                  "sharpe": 1.95,
+                  "pf": 1.5,
+                  "win_rate_pct": 49.2,
+                  "avg_hold_h": 53.2,
+                  "time_in_market_pct": 54.4,
+                  "fees_usdt": 32.19
+                },
+                "2024_H1": {
+                  "trades": 226,
+                  "trades_per_day": 1.25,
+                  "net_profit_usdt": 58.11,
+                  "ret_pct": 5.39,
+                  "max_dd_pct": 4.97,
+                  "sharpe": 0.97,
+                  "pf": 1.19,
+                  "win_rate_pct": 46.0,
+                  "avg_hold_h": 56.9,
+                  "time_in_market_pct": 66.6,
+                  "fees_usdt": 56.63
+                },
+                "2024_H2": {
+                  "trades": 267,
+                  "trades_per_day": 1.46,
+                  "net_profit_usdt": 30.32,
+                  "ret_pct": 2.68,
+                  "max_dd_pct": 9.72,
+                  "sharpe": 0.44,
+                  "pf": 1.06,
+                  "win_rate_pct": 38.2,
+                  "avg_hold_h": 45.2,
+                  "time_in_market_pct": 69.6,
+                  "fees_usdt": 66.8
+                },
+                "2025_H1": {
+                  "trades": 198,
+                  "trades_per_day": 1.1,
+                  "net_profit_usdt": 68.42,
+                  "ret_pct": 5.89,
+                  "max_dd_pct": 7.14,
+                  "sharpe": 0.94,
+                  "pf": 1.24,
+                  "win_rate_pct": 44.9,
+                  "avg_hold_h": 46.3,
+                  "time_in_market_pct": 44.9,
+                  "fees_usdt": 49.66
+                },
+                "2025_H2": {
+                  "trades": 212,
+                  "trades_per_day": 1.16,
+                  "net_profit_usdt": 35.75,
+                  "ret_pct": 2.91,
+                  "max_dd_pct": 5.02,
+                  "sharpe": 0.58,
+                  "pf": 1.13,
+                  "win_rate_pct": 44.8,
+                  "avg_hold_h": 53.3,
+                  "time_in_market_pct": 49.3,
+                  "fees_usdt": 53.06
+                },
+                "2026_OOS": {
+                  "trades": 157,
+                  "trades_per_day": 0.47,
+                  "net_profit_usdt": 103.96,
+                  "ret_pct": 8.23,
+                  "max_dd_pct": 2.67,
+                  "sharpe": 1.29,
+                  "pf": 1.71,
+                  "win_rate_pct": 50.3,
+                  "avg_hold_h": 52.8,
+                  "time_in_market_pct": 22.4,
+                  "fees_usdt": 39.5
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -9.43,
+                  "ret_pct": -0.69,
+                  "max_dd_pct": 0.69,
+                  "sharpe": -9.95,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 1.23
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 299.0707,
+                "blocked_min_notional": 0,
+                "blocked_stop_notional": 0,
+                "skipped_tp_fills": 0,
+                "open_positions_end_count": 0,
+                "open_positions_end": [],
+                "ending_free_cash_usdt": 1357.82,
+                "ending_equity_usdt": 1357.82
+              }
+            },
+            "V2_b0_postdrop_quality_veto": {
+              "dev": {
+                "trades": 1031,
+                "trades_per_day": 1.13,
+                "net_profit_usdt": 250.42,
+                "ret_pct": 25.04,
+                "max_dd_pct": 9.72,
+                "sharpe": 0.82,
+                "pf": 1.17,
+                "win_rate_pct": 43.7,
+                "avg_hold_h": 50.6,
+                "time_in_market_pct": 57.0,
+                "fees_usdt": 258.31
+              },
+              "oos_2026": {
+                "trades": 157,
+                "trades_per_day": 0.47,
+                "net_profit_usdt": 103.96,
+                "ret_pct": 8.31,
+                "max_dd_pct": 2.69,
+                "sharpe": 1.29,
+                "pf": 1.71,
+                "win_rate_pct": 50.3,
+                "avg_hold_h": 52.8,
+                "time_in_market_pct": 22.4,
+                "fees_usdt": 39.5
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -9.43,
+                "ret_pct": -0.7,
+                "max_dd_pct": 0.7,
+                "sharpe": -9.95,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 1.23
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 128,
+                  "trades_per_day": 0.7,
+                  "net_profit_usdt": 77.86,
+                  "ret_pct": 7.79,
+                  "max_dd_pct": 2.02,
+                  "sharpe": 1.95,
+                  "pf": 1.5,
+                  "win_rate_pct": 49.2,
+                  "avg_hold_h": 53.2,
+                  "time_in_market_pct": 54.4,
+                  "fees_usdt": 32.19
+                },
+                "2024_H1": {
+                  "trades": 226,
+                  "trades_per_day": 1.25,
+                  "net_profit_usdt": 58.11,
+                  "ret_pct": 5.39,
+                  "max_dd_pct": 4.97,
+                  "sharpe": 0.97,
+                  "pf": 1.19,
+                  "win_rate_pct": 46.0,
+                  "avg_hold_h": 56.9,
+                  "time_in_market_pct": 66.6,
+                  "fees_usdt": 56.63
+                },
+                "2024_H2": {
+                  "trades": 267,
+                  "trades_per_day": 1.46,
+                  "net_profit_usdt": 30.32,
+                  "ret_pct": 2.68,
+                  "max_dd_pct": 9.72,
+                  "sharpe": 0.44,
+                  "pf": 1.06,
+                  "win_rate_pct": 38.2,
+                  "avg_hold_h": 45.2,
+                  "time_in_market_pct": 69.6,
+                  "fees_usdt": 66.8
+                },
+                "2025_H1": {
+                  "trades": 198,
+                  "trades_per_day": 1.1,
+                  "net_profit_usdt": 60.49,
+                  "ret_pct": 5.2,
+                  "max_dd_pct": 7.78,
+                  "sharpe": 0.84,
+                  "pf": 1.21,
+                  "win_rate_pct": 44.4,
+                  "avg_hold_h": 46.6,
+                  "time_in_market_pct": 44.9,
+                  "fees_usdt": 49.64
+                },
+                "2025_H2": {
+                  "trades": 212,
+                  "trades_per_day": 1.16,
+                  "net_profit_usdt": 30.81,
+                  "ret_pct": 2.53,
+                  "max_dd_pct": 5.43,
+                  "sharpe": 0.51,
+                  "pf": 1.11,
+                  "win_rate_pct": 44.3,
+                  "avg_hold_h": 52.9,
+                  "time_in_market_pct": 49.3,
+                  "fees_usdt": 53.05
+                },
+                "2026_OOS": {
+                  "trades": 157,
+                  "trades_per_day": 0.47,
+                  "net_profit_usdt": 103.96,
+                  "ret_pct": 8.31,
+                  "max_dd_pct": 2.69,
+                  "sharpe": 1.29,
+                  "pf": 1.71,
+                  "win_rate_pct": 50.3,
+                  "avg_hold_h": 52.8,
+                  "time_in_market_pct": 22.4,
+                  "fees_usdt": 39.5
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -9.43,
+                  "ret_pct": -0.7,
+                  "max_dd_pct": 0.7,
+                  "sharpe": -9.95,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 1.23
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 299.0383,
+                "blocked_min_notional": 0,
+                "blocked_stop_notional": 0,
+                "skipped_tp_fills": 0,
+                "open_positions_end_count": 0,
+                "open_positions_end": [],
+                "ending_free_cash_usdt": 1344.95,
+                "ending_equity_usdt": 1344.95
+              }
+            },
+            "B1_baseline_confluence_4": {
+              "dev": {
+                "trades": 767,
+                "trades_per_day": 0.84,
+                "net_profit_usdt": 148.08,
+                "ret_pct": 14.81,
+                "max_dd_pct": 11.59,
+                "sharpe": 0.53,
+                "pf": 1.15,
+                "win_rate_pct": 43.5,
+                "avg_hold_h": 49.0,
+                "time_in_market_pct": 45.4,
+                "fees_usdt": 192.07
+              },
+              "oos_2026": {
+                "trades": 146,
+                "trades_per_day": 0.44,
+                "net_profit_usdt": 136.76,
+                "ret_pct": 11.91,
+                "max_dd_pct": 2.11,
+                "sharpe": 1.67,
+                "pf": 2.14,
+                "win_rate_pct": 51.4,
+                "avg_hold_h": 48.8,
+                "time_in_market_pct": 23.3,
+                "fees_usdt": 36.84
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -9.43,
+                "ret_pct": -0.73,
+                "max_dd_pct": 0.73,
+                "sharpe": -9.95,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 1.23
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 98,
+                  "trades_per_day": 0.54,
+                  "net_profit_usdt": -14.79,
+                  "ret_pct": -1.48,
+                  "max_dd_pct": 3.56,
+                  "sharpe": -0.55,
+                  "pf": 0.89,
+                  "win_rate_pct": 38.8,
+                  "avg_hold_h": 48.6,
+                  "time_in_market_pct": 42.8,
+                  "fees_usdt": 24.46
+                },
+                "2024_H1": {
+                  "trades": 134,
+                  "trades_per_day": 0.74,
+                  "net_profit_usdt": 44.1,
+                  "ret_pct": 4.48,
+                  "max_dd_pct": 4.42,
+                  "sharpe": 0.94,
+                  "pf": 1.27,
+                  "win_rate_pct": 46.3,
+                  "avg_hold_h": 55.4,
+                  "time_in_market_pct": 51.8,
+                  "fees_usdt": 33.6
+                },
+                "2024_H2": {
+                  "trades": 161,
+                  "trades_per_day": 0.88,
+                  "net_profit_usdt": -41.33,
+                  "ret_pct": -4.02,
+                  "max_dd_pct": 11.25,
+                  "sharpe": -0.71,
+                  "pf": 0.83,
+                  "win_rate_pct": 34.8,
+                  "avg_hold_h": 41.5,
+                  "time_in_market_pct": 44.1,
+                  "fees_usdt": 40.14
+                },
+                "2025_H1": {
+                  "trades": 166,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 66.75,
+                  "ret_pct": 6.77,
+                  "max_dd_pct": 6.31,
+                  "sharpe": 1.0,
+                  "pf": 1.32,
+                  "win_rate_pct": 45.8,
+                  "avg_hold_h": 50.7,
+                  "time_in_market_pct": 39.7,
+                  "fees_usdt": 41.66
+                },
+                "2025_H2": {
+                  "trades": 208,
+                  "trades_per_day": 1.14,
+                  "net_profit_usdt": 101.44,
+                  "ret_pct": 9.69,
+                  "max_dd_pct": 6.04,
+                  "sharpe": 1.3,
+                  "pf": 1.42,
+                  "win_rate_pct": 49.0,
+                  "avg_hold_h": 49.3,
+                  "time_in_market_pct": 48.6,
+                  "fees_usdt": 52.22
+                },
+                "2026_OOS": {
+                  "trades": 146,
+                  "trades_per_day": 0.44,
+                  "net_profit_usdt": 136.76,
+                  "ret_pct": 11.91,
+                  "max_dd_pct": 2.11,
+                  "sharpe": 1.67,
+                  "pf": 2.14,
+                  "win_rate_pct": 51.4,
+                  "avg_hold_h": 48.8,
+                  "time_in_market_pct": 23.3,
+                  "fees_usdt": 36.84
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -9.43,
+                  "ret_pct": -0.73,
+                  "max_dd_pct": 0.73,
+                  "sharpe": -9.95,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 1.23
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 230.1321,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 1275.41
+              }
+            },
+            "V1_b1_postdrop_quality_veto": {
+              "dev": {
+                "trades": 755,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": 144.93,
+                "ret_pct": 14.49,
+                "max_dd_pct": 11.66,
+                "sharpe": 0.53,
+                "pf": 1.15,
+                "win_rate_pct": 43.4,
+                "avg_hold_h": 49.1,
+                "time_in_market_pct": 45.3,
+                "fees_usdt": 189.06
+              },
+              "oos_2026": {
+                "trades": 146,
+                "trades_per_day": 0.44,
+                "net_profit_usdt": 136.76,
+                "ret_pct": 11.95,
+                "max_dd_pct": 2.12,
+                "sharpe": 1.67,
+                "pf": 2.14,
+                "win_rate_pct": 51.4,
+                "avg_hold_h": 48.8,
+                "time_in_market_pct": 23.3,
+                "fees_usdt": 36.84
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -9.43,
+                "ret_pct": -0.74,
+                "max_dd_pct": 0.74,
+                "sharpe": -9.95,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 1.23
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 96,
+                  "trades_per_day": 0.52,
+                  "net_profit_usdt": -13.25,
+                  "ret_pct": -1.32,
+                  "max_dd_pct": 3.55,
+                  "sharpe": -0.51,
+                  "pf": 0.9,
+                  "win_rate_pct": 38.5,
+                  "avg_hold_h": 48.3,
+                  "time_in_market_pct": 42.8,
+                  "fees_usdt": 23.96
+                },
+                "2024_H1": {
+                  "trades": 132,
+                  "trades_per_day": 0.73,
+                  "net_profit_usdt": 47.44,
+                  "ret_pct": 4.81,
+                  "max_dd_pct": 4.41,
+                  "sharpe": 1.01,
+                  "pf": 1.3,
+                  "win_rate_pct": 47.0,
+                  "avg_hold_h": 56.1,
+                  "time_in_market_pct": 51.8,
+                  "fees_usdt": 33.11
+                },
+                "2024_H2": {
+                  "trades": 159,
+                  "trades_per_day": 0.87,
+                  "net_profit_usdt": -44.41,
+                  "ret_pct": -4.3,
+                  "max_dd_pct": 11.32,
+                  "sharpe": -0.76,
+                  "pf": 0.82,
+                  "win_rate_pct": 34.0,
+                  "avg_hold_h": 41.3,
+                  "time_in_market_pct": 43.9,
+                  "fees_usdt": 39.63
+                },
+                "2025_H1": {
+                  "trades": 165,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 68.7,
+                  "ret_pct": 6.95,
+                  "max_dd_pct": 6.11,
+                  "sharpe": 1.03,
+                  "pf": 1.34,
+                  "win_rate_pct": 46.1,
+                  "avg_hold_h": 50.9,
+                  "time_in_market_pct": 39.6,
+                  "fees_usdt": 41.42
+                },
+                "2025_H2": {
+                  "trades": 203,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 94.52,
+                  "ret_pct": 9.0,
+                  "max_dd_pct": 5.5,
+                  "sharpe": 1.25,
+                  "pf": 1.39,
+                  "win_rate_pct": 48.8,
+                  "avg_hold_h": 49.8,
+                  "time_in_market_pct": 48.5,
+                  "fees_usdt": 50.95
+                },
+                "2026_OOS": {
+                  "trades": 146,
+                  "trades_per_day": 0.44,
+                  "net_profit_usdt": 136.76,
+                  "ret_pct": 11.95,
+                  "max_dd_pct": 2.12,
+                  "sharpe": 1.67,
+                  "pf": 2.14,
+                  "win_rate_pct": 51.4,
+                  "avg_hold_h": 48.8,
+                  "time_in_market_pct": 23.3,
+                  "fees_usdt": 36.84
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -9.43,
+                  "ret_pct": -0.74,
+                  "max_dd_pct": 0.74,
+                  "sharpe": -9.95,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 1.23
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 227.1249,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 1272.26
+              }
+            },
+            "V3_b1_plus_vol_recovery_transition": {
+              "dev": {
+                "trades": 987,
+                "trades_per_day": 1.08,
+                "net_profit_usdt": 145.77,
+                "ret_pct": 14.58,
+                "max_dd_pct": 12.65,
+                "sharpe": 0.48,
+                "pf": 1.11,
+                "win_rate_pct": 43.0,
+                "avg_hold_h": 52.8,
+                "time_in_market_pct": 61.4,
+                "fees_usdt": 247.05
+              },
+              "oos_2026": {
+                "trades": 203,
+                "trades_per_day": 0.61,
+                "net_profit_usdt": 144.46,
+                "ret_pct": 12.59,
+                "max_dd_pct": 3.39,
+                "sharpe": 1.62,
+                "pf": 1.74,
+                "win_rate_pct": 49.3,
+                "avg_hold_h": 54.7,
+                "time_in_market_pct": 46.5,
+                "fees_usdt": 51.11
+              },
+              "crash_6d": {
+                "trades": 7,
+                "trades_per_day": 1.17,
+                "net_profit_usdt": -14.71,
+                "ret_pct": -1.14,
+                "max_dd_pct": 1.14,
+                "sharpe": -13.61,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 23.4,
+                "time_in_market_pct": 58.3,
+                "fees_usdt": 1.72
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 115,
+                  "trades_per_day": 0.63,
+                  "net_profit_usdt": 33.77,
+                  "ret_pct": 3.38,
+                  "max_dd_pct": 2.72,
+                  "sharpe": 1.05,
+                  "pf": 1.24,
+                  "win_rate_pct": 43.5,
+                  "avg_hold_h": 51.6,
+                  "time_in_market_pct": 51.4,
+                  "fees_usdt": 28.84
+                },
+                "2024_H1": {
+                  "trades": 199,
+                  "trades_per_day": 1.1,
+                  "net_profit_usdt": -11.64,
+                  "ret_pct": -1.12,
+                  "max_dd_pct": 8.28,
+                  "sharpe": -0.1,
+                  "pf": 0.96,
+                  "win_rate_pct": 40.7,
+                  "avg_hold_h": 58.4,
+                  "time_in_market_pct": 67.1,
+                  "fees_usdt": 49.71
+                },
+                "2024_H2": {
+                  "trades": 206,
+                  "trades_per_day": 1.13,
+                  "net_profit_usdt": 13.06,
+                  "ret_pct": 1.28,
+                  "max_dd_pct": 11.32,
+                  "sharpe": 0.26,
+                  "pf": 1.05,
+                  "win_rate_pct": 40.8,
+                  "avg_hold_h": 49.3,
+                  "time_in_market_pct": 67.3,
+                  "fees_usdt": 51.53
+                },
+                "2025_H1": {
+                  "trades": 220,
+                  "trades_per_day": 1.22,
+                  "net_profit_usdt": 73.12,
+                  "ret_pct": 7.04,
+                  "max_dd_pct": 8.5,
+                  "sharpe": 0.93,
+                  "pf": 1.25,
+                  "win_rate_pct": 45.9,
+                  "avg_hold_h": 55.0,
+                  "time_in_market_pct": 61.0,
+                  "fees_usdt": 55.17
+                },
+                "2025_H2": {
+                  "trades": 247,
+                  "trades_per_day": 1.35,
+                  "net_profit_usdt": 40.28,
+                  "ret_pct": 3.64,
+                  "max_dd_pct": 6.74,
+                  "sharpe": 0.54,
+                  "pf": 1.1,
+                  "win_rate_pct": 43.7,
+                  "avg_hold_h": 49.7,
+                  "time_in_market_pct": 60.1,
+                  "fees_usdt": 61.81
+                },
+                "2026_OOS": {
+                  "trades": 203,
+                  "trades_per_day": 0.61,
+                  "net_profit_usdt": 144.46,
+                  "ret_pct": 12.59,
+                  "max_dd_pct": 3.39,
+                  "sharpe": 1.62,
+                  "pf": 1.74,
+                  "win_rate_pct": 49.3,
+                  "avg_hold_h": 54.7,
+                  "time_in_market_pct": 46.5,
+                  "fees_usdt": 51.11
+                },
+                "2026_Crash_6d": {
+                  "trades": 7,
+                  "trades_per_day": 1.17,
+                  "net_profit_usdt": -14.71,
+                  "ret_pct": -1.14,
+                  "max_dd_pct": 1.14,
+                  "sharpe": -13.61,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 23.4,
+                  "time_in_market_pct": 58.3,
+                  "fees_usdt": 1.72
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 299.8675,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 1278.14
+              }
+            },
+            "V4_b0_plus_vol_recovery_transition": {
+              "dev": {
+                "trades": 1266,
+                "trades_per_day": 1.39,
+                "net_profit_usdt": 247.95,
+                "ret_pct": 24.79,
+                "max_dd_pct": 9.94,
+                "sharpe": 0.72,
+                "pf": 1.13,
+                "win_rate_pct": 43.1,
+                "avg_hold_h": 53.1,
+                "time_in_market_pct": 67.8,
+                "fees_usdt": 317.03
+              },
+              "oos_2026": {
+                "trades": 214,
+                "trades_per_day": 0.64,
+                "net_profit_usdt": 110.48,
+                "ret_pct": 8.84,
+                "max_dd_pct": 2.49,
+                "sharpe": 1.26,
+                "pf": 1.5,
+                "win_rate_pct": 48.6,
+                "avg_hold_h": 57.0,
+                "time_in_market_pct": 44.6,
+                "fees_usdt": 53.77
+              },
+              "crash_6d": {
+                "trades": 7,
+                "trades_per_day": 1.17,
+                "net_profit_usdt": -14.71,
+                "ret_pct": -1.08,
+                "max_dd_pct": 1.08,
+                "sharpe": -13.61,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 23.4,
+                "time_in_market_pct": 58.3,
+                "fees_usdt": 1.72
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 145,
+                  "trades_per_day": 0.79,
+                  "net_profit_usdt": 119.47,
+                  "ret_pct": 11.95,
+                  "max_dd_pct": 2.17,
+                  "sharpe": 2.63,
+                  "pf": 1.69,
+                  "win_rate_pct": 50.3,
+                  "avg_hold_h": 52.9,
+                  "time_in_market_pct": 61.6,
+                  "fees_usdt": 36.55
+                },
+                "2024_H1": {
+                  "trades": 290,
+                  "trades_per_day": 1.6,
+                  "net_profit_usdt": 16.91,
+                  "ret_pct": 1.51,
+                  "max_dd_pct": 5.81,
+                  "sharpe": 0.28,
+                  "pf": 1.04,
+                  "win_rate_pct": 42.8,
+                  "avg_hold_h": 58.0,
+                  "time_in_market_pct": 73.9,
+                  "fees_usdt": 72.52
+                },
+                "2024_H2": {
+                  "trades": 315,
+                  "trades_per_day": 1.72,
+                  "net_profit_usdt": 79.01,
+                  "ret_pct": 6.96,
+                  "max_dd_pct": 9.94,
+                  "sharpe": 0.9,
+                  "pf": 1.16,
+                  "win_rate_pct": 41.6,
+                  "avg_hold_h": 49.8,
+                  "time_in_market_pct": 79.3,
+                  "fees_usdt": 78.93
+                },
+                "2025_H1": {
+                  "trades": 258,
+                  "trades_per_day": 1.43,
+                  "net_profit_usdt": 75.41,
+                  "ret_pct": 6.2,
+                  "max_dd_pct": 8.65,
+                  "sharpe": 0.87,
+                  "pf": 1.2,
+                  "win_rate_pct": 45.3,
+                  "avg_hold_h": 51.5,
+                  "time_in_market_pct": 61.9,
+                  "fees_usdt": 64.67
+                },
+                "2025_H2": {
+                  "trades": 258,
+                  "trades_per_day": 1.41,
+                  "net_profit_usdt": -40.94,
+                  "ret_pct": -3.18,
+                  "max_dd_pct": 8.54,
+                  "sharpe": -0.48,
+                  "pf": 0.88,
+                  "win_rate_pct": 39.1,
+                  "avg_hold_h": 53.2,
+                  "time_in_market_pct": 62.2,
+                  "fees_usdt": 64.37
+                },
+                "2026_OOS": {
+                  "trades": 214,
+                  "trades_per_day": 0.64,
+                  "net_profit_usdt": 110.48,
+                  "ret_pct": 8.84,
+                  "max_dd_pct": 2.49,
+                  "sharpe": 1.26,
+                  "pf": 1.5,
+                  "win_rate_pct": 48.6,
+                  "avg_hold_h": 57.0,
+                  "time_in_market_pct": 44.6,
+                  "fees_usdt": 53.77
+                },
+                "2026_Crash_6d": {
+                  "trades": 7,
+                  "trades_per_day": 1.17,
+                  "net_profit_usdt": -14.71,
+                  "ret_pct": -1.08,
+                  "max_dd_pct": 1.08,
+                  "sharpe": -13.61,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 23.4,
+                  "time_in_market_pct": 58.3,
+                  "fees_usdt": 1.72
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 372.5192,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 1346.34
+              }
+            }
+          }
+        }
+      }
+    },
+    "wallet_200": {
+      "config": {
+        "wallet": 200.0,
+        "stake": 10.0,
+        "max_open": 20,
+        "max_slots": 5
+      },
+      "costs": {
+        "base": {
+          "benchmarks": {
+            "BuyHold_BTC": {
+              "dev": {
+                "net_profit_usdt": 371.92,
+                "ret_pct": 185.96,
+                "max_dd_pct": 32.03
+              },
+              "oos_2026": {
+                "net_profit_usdt": -65.18,
+                "ret_pct": -32.59,
+                "max_dd_pct": 39.52
+              },
+              "crash_6d": {
+                "net_profit_usdt": -52.21,
+                "ret_pct": -26.1,
+                "max_dd_pct": 27.83
+              }
+            },
+            "BuyHold_EW_20": {
+              "dev": {
+                "net_profit_usdt": 179.72,
+                "ret_pct": 89.86,
+                "max_dd_pct": 55.83
+              },
+              "oos_2026": {
+                "net_profit_usdt": -79.05,
+                "ret_pct": -39.53,
+                "max_dd_pct": 47.53
+              },
+              "crash_6d": {
+                "net_profit_usdt": -37.79,
+                "ret_pct": -18.89,
+                "max_dd_pct": 19.87
+              }
+            }
+          },
+          "variants": {
+            "B0_baseline_tiered_softshock": {
+              "dev": {
+                "trades": 770,
+                "trades_per_day": 0.84,
+                "net_profit_usdt": 56.2,
+                "ret_pct": 28.1,
+                "max_dd_pct": 5.93,
+                "sharpe": 1.25,
+                "pf": 1.27,
+                "win_rate_pct": 43.8,
+                "avg_hold_h": 50.9,
+                "time_in_market_pct": 56.8,
+                "fees_usdt": 15.44
+              },
+              "oos_2026": {
+                "trades": 117,
+                "trades_per_day": 0.35,
+                "net_profit_usdt": 11.3,
+                "ret_pct": 4.41,
+                "max_dd_pct": 2.15,
+                "sharpe": 1.03,
+                "pf": 1.51,
+                "win_rate_pct": 46.2,
+                "avg_hold_h": 49.7,
+                "time_in_market_pct": 22.2,
+                "fees_usdt": 2.35
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -1.74,
+                "ret_pct": -0.65,
+                "max_dd_pct": 0.65,
+                "sharpe": -10.15,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.1
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 108,
+                  "trades_per_day": 0.59,
+                  "net_profit_usdt": 16.13,
+                  "ret_pct": 8.07,
+                  "max_dd_pct": 2.1,
+                  "sharpe": 2.33,
+                  "pf": 1.67,
+                  "win_rate_pct": 50.9,
+                  "avg_hold_h": 56.5,
+                  "time_in_market_pct": 54.4,
+                  "fees_usdt": 2.17
+                },
+                "2024_H1": {
+                  "trades": 167,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 14.42,
+                  "ret_pct": 6.67,
+                  "max_dd_pct": 3.62,
+                  "sharpe": 1.7,
+                  "pf": 1.33,
+                  "win_rate_pct": 46.7,
+                  "avg_hold_h": 54.3,
+                  "time_in_market_pct": 65.9,
+                  "fees_usdt": 3.35
+                },
+                "2024_H2": {
+                  "trades": 203,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 22.26,
+                  "ret_pct": 9.68,
+                  "max_dd_pct": 5.93,
+                  "sharpe": 1.78,
+                  "pf": 1.37,
+                  "win_rate_pct": 41.4,
+                  "avg_hold_h": 49.1,
+                  "time_in_market_pct": 69.8,
+                  "fees_usdt": 4.08
+                },
+                "2025_H1": {
+                  "trades": 144,
+                  "trades_per_day": 0.8,
+                  "net_profit_usdt": 0.1,
+                  "ret_pct": 0.04,
+                  "max_dd_pct": 5.03,
+                  "sharpe": 0.05,
+                  "pf": 1.0,
+                  "win_rate_pct": 38.9,
+                  "avg_hold_h": 44.0,
+                  "time_in_market_pct": 43.7,
+                  "fees_usdt": 2.88
+                },
+                "2025_H2": {
+                  "trades": 148,
+                  "trades_per_day": 0.81,
+                  "net_profit_usdt": 4.57,
+                  "ret_pct": 1.82,
+                  "max_dd_pct": 3.78,
+                  "sharpe": 0.58,
+                  "pf": 1.11,
+                  "win_rate_pct": 43.2,
+                  "avg_hold_h": 51.9,
+                  "time_in_market_pct": 49.9,
+                  "fees_usdt": 2.96
+                },
+                "2026_OOS": {
+                  "trades": 117,
+                  "trades_per_day": 0.35,
+                  "net_profit_usdt": 11.3,
+                  "ret_pct": 4.41,
+                  "max_dd_pct": 2.15,
+                  "sharpe": 1.03,
+                  "pf": 1.51,
+                  "win_rate_pct": 46.2,
+                  "avg_hold_h": 49.7,
+                  "time_in_market_pct": 22.2,
+                  "fees_usdt": 2.35
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -1.74,
+                  "ret_pct": -0.65,
+                  "max_dd_pct": 0.65,
+                  "sharpe": -10.15,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.1
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 17.8841,
+                "blocked_min_notional": 0,
+                "blocked_stop_notional": 0,
+                "skipped_tp_fills": 0,
+                "open_positions_end_count": 0,
+                "open_positions_end": [],
+                "ending_free_cash_usdt": 265.76,
+                "ending_equity_usdt": 265.76
+              }
+            },
+            "V2_b0_postdrop_quality_veto": {
+              "dev": {
+                "trades": 770,
+                "trades_per_day": 0.84,
+                "net_profit_usdt": 54.61,
+                "ret_pct": 27.3,
+                "max_dd_pct": 6.22,
+                "sharpe": 1.21,
+                "pf": 1.26,
+                "win_rate_pct": 43.6,
+                "avg_hold_h": 51.0,
+                "time_in_market_pct": 56.8,
+                "fees_usdt": 15.43
+              },
+              "oos_2026": {
+                "trades": 117,
+                "trades_per_day": 0.35,
+                "net_profit_usdt": 11.3,
+                "ret_pct": 4.44,
+                "max_dd_pct": 2.17,
+                "sharpe": 1.03,
+                "pf": 1.51,
+                "win_rate_pct": 46.2,
+                "avg_hold_h": 49.7,
+                "time_in_market_pct": 22.2,
+                "fees_usdt": 2.35
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -1.74,
+                "ret_pct": -0.65,
+                "max_dd_pct": 0.65,
+                "sharpe": -10.15,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.1
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 108,
+                  "trades_per_day": 0.59,
+                  "net_profit_usdt": 16.13,
+                  "ret_pct": 8.07,
+                  "max_dd_pct": 2.1,
+                  "sharpe": 2.33,
+                  "pf": 1.67,
+                  "win_rate_pct": 50.9,
+                  "avg_hold_h": 56.5,
+                  "time_in_market_pct": 54.4,
+                  "fees_usdt": 2.17
+                },
+                "2024_H1": {
+                  "trades": 167,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 14.42,
+                  "ret_pct": 6.67,
+                  "max_dd_pct": 3.62,
+                  "sharpe": 1.7,
+                  "pf": 1.33,
+                  "win_rate_pct": 46.7,
+                  "avg_hold_h": 54.3,
+                  "time_in_market_pct": 65.9,
+                  "fees_usdt": 3.35
+                },
+                "2024_H2": {
+                  "trades": 203,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 22.26,
+                  "ret_pct": 9.68,
+                  "max_dd_pct": 5.93,
+                  "sharpe": 1.78,
+                  "pf": 1.37,
+                  "win_rate_pct": 41.4,
+                  "avg_hold_h": 49.1,
+                  "time_in_market_pct": 69.8,
+                  "fees_usdt": 4.08
+                },
+                "2025_H1": {
+                  "trades": 144,
+                  "trades_per_day": 0.8,
+                  "net_profit_usdt": -1.49,
+                  "ret_pct": -0.59,
+                  "max_dd_pct": 5.64,
+                  "sharpe": -0.1,
+                  "pf": 0.97,
+                  "win_rate_pct": 38.2,
+                  "avg_hold_h": 44.5,
+                  "time_in_market_pct": 43.7,
+                  "fees_usdt": 2.87
+                },
+                "2025_H2": {
+                  "trades": 148,
+                  "trades_per_day": 0.81,
+                  "net_profit_usdt": 4.57,
+                  "ret_pct": 1.83,
+                  "max_dd_pct": 3.8,
+                  "sharpe": 0.58,
+                  "pf": 1.11,
+                  "win_rate_pct": 43.2,
+                  "avg_hold_h": 51.9,
+                  "time_in_market_pct": 49.9,
+                  "fees_usdt": 2.96
+                },
+                "2026_OOS": {
+                  "trades": 117,
+                  "trades_per_day": 0.35,
+                  "net_profit_usdt": 11.3,
+                  "ret_pct": 4.44,
+                  "max_dd_pct": 2.17,
+                  "sharpe": 1.03,
+                  "pf": 1.51,
+                  "win_rate_pct": 46.2,
+                  "avg_hold_h": 49.7,
+                  "time_in_market_pct": 22.2,
+                  "fees_usdt": 2.35
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -1.74,
+                  "ret_pct": -0.65,
+                  "max_dd_pct": 0.65,
+                  "sharpe": -10.15,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.1
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 17.8824,
+                "blocked_min_notional": 0,
+                "blocked_stop_notional": 0,
+                "skipped_tp_fills": 0,
+                "open_positions_end_count": 0,
+                "open_positions_end": [],
+                "ending_free_cash_usdt": 264.16,
+                "ending_equity_usdt": 264.16
+              }
+            },
+            "B1_baseline_confluence_4": {
+              "dev": {
+                "trades": 767,
+                "trades_per_day": 0.84,
+                "net_profit_usdt": 52.75,
+                "ret_pct": 26.37,
+                "max_dd_pct": 10.38,
+                "sharpe": 0.91,
+                "pf": 1.29,
+                "win_rate_pct": 44.3,
+                "avg_hold_h": 49.0,
+                "time_in_market_pct": 45.4,
+                "fees_usdt": 15.37
+              },
+              "oos_2026": {
+                "trades": 146,
+                "trades_per_day": 0.44,
+                "net_profit_usdt": 31.82,
+                "ret_pct": 12.59,
+                "max_dd_pct": 1.83,
+                "sharpe": 1.89,
+                "pf": 2.45,
+                "win_rate_pct": 53.4,
+                "avg_hold_h": 48.8,
+                "time_in_market_pct": 23.3,
+                "fees_usdt": 2.95
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -1.74,
+                "ret_pct": -0.61,
+                "max_dd_pct": 0.61,
+                "sharpe": -10.15,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.1
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 98,
+                  "trades_per_day": 0.54,
+                  "net_profit_usdt": -0.02,
+                  "ret_pct": -0.01,
+                  "max_dd_pct": 2.94,
+                  "sharpe": 0.02,
+                  "pf": 1.0,
+                  "win_rate_pct": 39.8,
+                  "avg_hold_h": 48.6,
+                  "time_in_market_pct": 42.8,
+                  "fees_usdt": 1.96
+                },
+                "2024_H1": {
+                  "trades": 134,
+                  "trades_per_day": 0.74,
+                  "net_profit_usdt": 12.89,
+                  "ret_pct": 6.44,
+                  "max_dd_pct": 4.05,
+                  "sharpe": 1.34,
+                  "pf": 1.43,
+                  "win_rate_pct": 47.8,
+                  "avg_hold_h": 55.4,
+                  "time_in_market_pct": 51.8,
+                  "fees_usdt": 2.69
+                },
+                "2024_H2": {
+                  "trades": 161,
+                  "trades_per_day": 0.88,
+                  "net_profit_usdt": -3.53,
+                  "ret_pct": -1.66,
+                  "max_dd_pct": 10.09,
+                  "sharpe": -0.28,
+                  "pf": 0.93,
+                  "win_rate_pct": 35.4,
+                  "avg_hold_h": 41.5,
+                  "time_in_market_pct": 44.1,
+                  "fees_usdt": 3.21
+                },
+                "2025_H1": {
+                  "trades": 166,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 18.56,
+                  "ret_pct": 8.88,
+                  "max_dd_pct": 5.66,
+                  "sharpe": 1.33,
+                  "pf": 1.47,
+                  "win_rate_pct": 46.4,
+                  "avg_hold_h": 50.7,
+                  "time_in_market_pct": 39.7,
+                  "fees_usdt": 3.33
+                },
+                "2025_H2": {
+                  "trades": 208,
+                  "trades_per_day": 1.14,
+                  "net_profit_usdt": 26.41,
+                  "ret_pct": 11.67,
+                  "max_dd_pct": 5.21,
+                  "sharpe": 1.66,
+                  "pf": 1.61,
+                  "win_rate_pct": 49.5,
+                  "avg_hold_h": 49.3,
+                  "time_in_market_pct": 48.6,
+                  "fees_usdt": 4.18
+                },
+                "2026_OOS": {
+                  "trades": 146,
+                  "trades_per_day": 0.44,
+                  "net_profit_usdt": 31.82,
+                  "ret_pct": 12.59,
+                  "max_dd_pct": 1.83,
+                  "sharpe": 1.89,
+                  "pf": 2.45,
+                  "win_rate_pct": 53.4,
+                  "avg_hold_h": 48.8,
+                  "time_in_market_pct": 23.3,
+                  "fees_usdt": 2.95
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -1.74,
+                  "ret_pct": -0.61,
+                  "max_dd_pct": 0.61,
+                  "sharpe": -10.15,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.1
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 18.4198,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 282.82
+              }
+            },
+            "V1_b1_postdrop_quality_veto": {
+              "dev": {
+                "trades": 755,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": 51.76,
+                "ret_pct": 25.88,
+                "max_dd_pct": 10.46,
+                "sharpe": 0.9,
+                "pf": 1.29,
+                "win_rate_pct": 44.2,
+                "avg_hold_h": 49.1,
+                "time_in_market_pct": 45.3,
+                "fees_usdt": 15.13
+              },
+              "oos_2026": {
+                "trades": 146,
+                "trades_per_day": 0.44,
+                "net_profit_usdt": 31.82,
+                "ret_pct": 12.64,
+                "max_dd_pct": 1.84,
+                "sharpe": 1.89,
+                "pf": 2.45,
+                "win_rate_pct": 53.4,
+                "avg_hold_h": 48.8,
+                "time_in_market_pct": 23.3,
+                "fees_usdt": 2.95
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -1.74,
+                "ret_pct": -0.61,
+                "max_dd_pct": 0.61,
+                "sharpe": -10.15,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.1
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 96,
+                  "trades_per_day": 0.52,
+                  "net_profit_usdt": 0.23,
+                  "ret_pct": 0.12,
+                  "max_dd_pct": 2.94,
+                  "sharpe": 0.07,
+                  "pf": 1.01,
+                  "win_rate_pct": 39.6,
+                  "avg_hold_h": 48.3,
+                  "time_in_market_pct": 42.8,
+                  "fees_usdt": 1.92
+                },
+                "2024_H1": {
+                  "trades": 132,
+                  "trades_per_day": 0.73,
+                  "net_profit_usdt": 13.5,
+                  "ret_pct": 6.74,
+                  "max_dd_pct": 4.05,
+                  "sharpe": 1.41,
+                  "pf": 1.46,
+                  "win_rate_pct": 48.5,
+                  "avg_hold_h": 56.1,
+                  "time_in_market_pct": 51.8,
+                  "fees_usdt": 2.65
+                },
+                "2024_H2": {
+                  "trades": 159,
+                  "trades_per_day": 0.87,
+                  "net_profit_usdt": -4.21,
+                  "ret_pct": -1.97,
+                  "max_dd_pct": 10.18,
+                  "sharpe": -0.34,
+                  "pf": 0.91,
+                  "win_rate_pct": 34.6,
+                  "avg_hold_h": 41.3,
+                  "time_in_market_pct": 43.9,
+                  "fees_usdt": 3.17
+                },
+                "2025_H1": {
+                  "trades": 165,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 18.92,
+                  "ret_pct": 9.05,
+                  "max_dd_pct": 5.49,
+                  "sharpe": 1.35,
+                  "pf": 1.48,
+                  "win_rate_pct": 46.7,
+                  "avg_hold_h": 50.9,
+                  "time_in_market_pct": 39.6,
+                  "fees_usdt": 3.31
+                },
+                "2025_H2": {
+                  "trades": 203,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 24.87,
+                  "ret_pct": 10.96,
+                  "max_dd_pct": 4.72,
+                  "sharpe": 1.61,
+                  "pf": 1.58,
+                  "win_rate_pct": 49.3,
+                  "avg_hold_h": 49.8,
+                  "time_in_market_pct": 48.5,
+                  "fees_usdt": 4.08
+                },
+                "2026_OOS": {
+                  "trades": 146,
+                  "trades_per_day": 0.44,
+                  "net_profit_usdt": 31.82,
+                  "ret_pct": 12.64,
+                  "max_dd_pct": 1.84,
+                  "sharpe": 1.89,
+                  "pf": 2.45,
+                  "win_rate_pct": 53.4,
+                  "avg_hold_h": 48.8,
+                  "time_in_market_pct": 23.3,
+                  "fees_usdt": 2.95
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -1.74,
+                  "ret_pct": -0.61,
+                  "max_dd_pct": 0.61,
+                  "sharpe": -10.15,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.1
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 18.1792,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 281.83
+              }
+            },
+            "V3_b1_plus_vol_recovery_transition": {
+              "dev": {
+                "trades": 971,
+                "trades_per_day": 1.06,
+                "net_profit_usdt": 59.92,
+                "ret_pct": 29.95,
+                "max_dd_pct": 9.53,
+                "sharpe": 0.92,
+                "pf": 1.24,
+                "win_rate_pct": 44.1,
+                "avg_hold_h": 52.2,
+                "time_in_market_pct": 61.4,
+                "fees_usdt": 19.45
+              },
+              "oos_2026": {
+                "trades": 198,
+                "trades_per_day": 0.6,
+                "net_profit_usdt": 34.25,
+                "ret_pct": 13.16,
+                "max_dd_pct": 2.62,
+                "sharpe": 1.91,
+                "pf": 1.99,
+                "win_rate_pct": 51.0,
+                "avg_hold_h": 54.2,
+                "time_in_market_pct": 45.6,
+                "fees_usdt": 3.99
+              },
+              "crash_6d": {
+                "trades": 7,
+                "trades_per_day": 1.17,
+                "net_profit_usdt": -2.77,
+                "ret_pct": -0.94,
+                "max_dd_pct": 0.94,
+                "sharpe": -13.95,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 23.4,
+                "time_in_market_pct": 58.3,
+                "fees_usdt": 0.14
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 115,
+                  "trades_per_day": 0.63,
+                  "net_profit_usdt": 10.22,
+                  "ret_pct": 5.11,
+                  "max_dd_pct": 2.45,
+                  "sharpe": 1.55,
+                  "pf": 1.38,
+                  "win_rate_pct": 44.3,
+                  "avg_hold_h": 51.6,
+                  "time_in_market_pct": 51.4,
+                  "fees_usdt": 2.31
+                },
+                "2024_H1": {
+                  "trades": 195,
+                  "trades_per_day": 1.08,
+                  "net_profit_usdt": 6.18,
+                  "ret_pct": 2.93,
+                  "max_dd_pct": 6.86,
+                  "sharpe": 0.53,
+                  "pf": 1.12,
+                  "win_rate_pct": 43.1,
+                  "avg_hold_h": 57.2,
+                  "time_in_market_pct": 67.1,
+                  "fees_usdt": 3.9
+                },
+                "2024_H2": {
+                  "trades": 204,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 8.38,
+                  "ret_pct": 3.87,
+                  "max_dd_pct": 9.44,
+                  "sharpe": 0.7,
+                  "pf": 1.16,
+                  "win_rate_pct": 41.2,
+                  "avg_hold_h": 49.3,
+                  "time_in_market_pct": 67.3,
+                  "fees_usdt": 4.08
+                },
+                "2025_H1": {
+                  "trades": 213,
+                  "trades_per_day": 1.18,
+                  "net_profit_usdt": 18.84,
+                  "ret_pct": 8.34,
+                  "max_dd_pct": 7.7,
+                  "sharpe": 1.19,
+                  "pf": 1.35,
+                  "win_rate_pct": 46.5,
+                  "avg_hold_h": 53.4,
+                  "time_in_market_pct": 61.0,
+                  "fees_usdt": 4.27
+                },
+                "2025_H2": {
+                  "trades": 244,
+                  "trades_per_day": 1.33,
+                  "net_profit_usdt": 16.6,
+                  "ret_pct": 6.82,
+                  "max_dd_pct": 5.71,
+                  "sharpe": 1.02,
+                  "pf": 1.27,
+                  "win_rate_pct": 45.1,
+                  "avg_hold_h": 49.8,
+                  "time_in_market_pct": 60.1,
+                  "fees_usdt": 4.89
+                },
+                "2026_OOS": {
+                  "trades": 198,
+                  "trades_per_day": 0.6,
+                  "net_profit_usdt": 34.25,
+                  "ret_pct": 13.16,
+                  "max_dd_pct": 2.62,
+                  "sharpe": 1.91,
+                  "pf": 1.99,
+                  "win_rate_pct": 51.0,
+                  "avg_hold_h": 54.2,
+                  "time_in_market_pct": 45.6,
+                  "fees_usdt": 3.99
+                },
+                "2026_Crash_6d": {
+                  "trades": 7,
+                  "trades_per_day": 1.17,
+                  "net_profit_usdt": -2.77,
+                  "ret_pct": -0.94,
+                  "max_dd_pct": 0.94,
+                  "sharpe": -13.95,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 23.4,
+                  "time_in_market_pct": 58.3,
+                  "fees_usdt": 0.14
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 23.5811,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 292.05
+              }
+            },
+            "V4_b0_plus_vol_recovery_transition": {
+              "dev": {
+                "trades": 1006,
+                "trades_per_day": 1.1,
+                "net_profit_usdt": 64.37,
+                "ret_pct": 32.18,
+                "max_dd_pct": 8.42,
+                "sharpe": 1.14,
+                "pf": 1.23,
+                "win_rate_pct": 43.4,
+                "avg_hold_h": 53.2,
+                "time_in_market_pct": 67.8,
+                "fees_usdt": 20.16
+              },
+              "oos_2026": {
+                "trades": 169,
+                "trades_per_day": 0.51,
+                "net_profit_usdt": 13.49,
+                "ret_pct": 5.1,
+                "max_dd_pct": 2.77,
+                "sharpe": 1.08,
+                "pf": 1.39,
+                "win_rate_pct": 45.6,
+                "avg_hold_h": 55.2,
+                "time_in_market_pct": 43.6,
+                "fees_usdt": 3.39
+              },
+              "crash_6d": {
+                "trades": 7,
+                "trades_per_day": 1.17,
+                "net_profit_usdt": -2.77,
+                "ret_pct": -0.99,
+                "max_dd_pct": 0.99,
+                "sharpe": -13.95,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 23.4,
+                "time_in_market_pct": 58.3,
+                "fees_usdt": 0.14
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 128,
+                  "trades_per_day": 0.7,
+                  "net_profit_usdt": 24.46,
+                  "ret_pct": 12.23,
+                  "max_dd_pct": 2.81,
+                  "sharpe": 2.91,
+                  "pf": 1.86,
+                  "win_rate_pct": 51.6,
+                  "avg_hold_h": 55.3,
+                  "time_in_market_pct": 61.1,
+                  "fees_usdt": 2.58
+                },
+                "2024_H1": {
+                  "trades": 227,
+                  "trades_per_day": 1.25,
+                  "net_profit_usdt": 13.48,
+                  "ret_pct": 5.98,
+                  "max_dd_pct": 5.06,
+                  "sharpe": 1.12,
+                  "pf": 1.21,
+                  "win_rate_pct": 44.9,
+                  "avg_hold_h": 55.7,
+                  "time_in_market_pct": 73.4,
+                  "fees_usdt": 4.55
+                },
+                "2024_H2": {
+                  "trades": 253,
+                  "trades_per_day": 1.38,
+                  "net_profit_usdt": 31.74,
+                  "ret_pct": 13.33,
+                  "max_dd_pct": 6.45,
+                  "sharpe": 2.05,
+                  "pf": 1.44,
+                  "win_rate_pct": 44.3,
+                  "avg_hold_h": 53.3,
+                  "time_in_market_pct": 79.7,
+                  "fees_usdt": 5.09
+                },
+                "2025_H1": {
+                  "trades": 199,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 2.99,
+                  "ret_pct": 1.11,
+                  "max_dd_pct": 6.72,
+                  "sharpe": 0.26,
+                  "pf": 1.05,
+                  "win_rate_pct": 41.7,
+                  "avg_hold_h": 49.0,
+                  "time_in_market_pct": 61.0,
+                  "fees_usdt": 3.98
+                },
+                "2025_H2": {
+                  "trades": 199,
+                  "trades_per_day": 1.09,
+                  "net_profit_usdt": -8.27,
+                  "ret_pct": -3.03,
+                  "max_dd_pct": 6.34,
+                  "sharpe": -0.73,
+                  "pf": 0.84,
+                  "win_rate_pct": 37.2,
+                  "avg_hold_h": 52.9,
+                  "time_in_market_pct": 63.5,
+                  "fees_usdt": 3.96
+                },
+                "2026_OOS": {
+                  "trades": 169,
+                  "trades_per_day": 0.51,
+                  "net_profit_usdt": 13.49,
+                  "ret_pct": 5.1,
+                  "max_dd_pct": 2.77,
+                  "sharpe": 1.08,
+                  "pf": 1.39,
+                  "win_rate_pct": 45.6,
+                  "avg_hold_h": 55.2,
+                  "time_in_market_pct": 43.6,
+                  "fees_usdt": 3.39
+                },
+                "2026_Crash_6d": {
+                  "trades": 7,
+                  "trades_per_day": 1.17,
+                  "net_profit_usdt": -2.77,
+                  "ret_pct": -0.99,
+                  "max_dd_pct": 0.99,
+                  "sharpe": -13.95,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 23.4,
+                  "time_in_market_pct": 58.3,
+                  "fees_usdt": 0.14
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 23.6852,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 275.74
+              }
+            }
+          }
+        },
+        "stress": {
+          "benchmarks": {
+            "BuyHold_BTC": {
+              "dev": {
+                "net_profit_usdt": 370.2,
+                "ret_pct": 185.1,
+                "max_dd_pct": 32.03
+              },
+              "oos_2026": {
+                "net_profit_usdt": -65.59,
+                "ret_pct": -32.79,
+                "max_dd_pct": 39.52
+              },
+              "crash_6d": {
+                "net_profit_usdt": -52.65,
+                "ret_pct": -26.33,
+                "max_dd_pct": 27.83
+              }
+            },
+            "BuyHold_EW_20": {
+              "dev": {
+                "net_profit_usdt": 178.58,
+                "ret_pct": 89.29,
+                "max_dd_pct": 55.83
+              },
+              "oos_2026": {
+                "net_profit_usdt": -79.42,
+                "ret_pct": -39.71,
+                "max_dd_pct": 47.53
+              },
+              "crash_6d": {
+                "net_profit_usdt": -38.27,
+                "ret_pct": -19.14,
+                "max_dd_pct": 19.87
+              }
+            }
+          },
+          "variants": {
+            "B0_baseline_tiered_softshock": {
+              "dev": {
+                "trades": 770,
+                "trades_per_day": 0.84,
+                "net_profit_usdt": 33.0,
+                "ret_pct": 16.5,
+                "max_dd_pct": 8.09,
+                "sharpe": 0.76,
+                "pf": 1.15,
+                "win_rate_pct": 43.1,
+                "avg_hold_h": 50.9,
+                "time_in_market_pct": 56.8,
+                "fees_usdt": 38.53
+              },
+              "oos_2026": {
+                "trades": 117,
+                "trades_per_day": 0.35,
+                "net_profit_usdt": 7.76,
+                "ret_pct": 3.33,
+                "max_dd_pct": 2.7,
+                "sharpe": 0.73,
+                "pf": 1.32,
+                "win_rate_pct": 44.4,
+                "avg_hold_h": 49.7,
+                "time_in_market_pct": 22.2,
+                "fees_usdt": 5.86
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -1.88,
+                "ret_pct": -0.78,
+                "max_dd_pct": 0.78,
+                "sharpe": -9.96,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.24
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 108,
+                  "trades_per_day": 0.59,
+                  "net_profit_usdt": 12.86,
+                  "ret_pct": 6.43,
+                  "max_dd_pct": 2.3,
+                  "sharpe": 1.9,
+                  "pf": 1.5,
+                  "win_rate_pct": 50.0,
+                  "avg_hold_h": 56.5,
+                  "time_in_market_pct": 54.4,
+                  "fees_usdt": 5.43
+                },
+                "2024_H1": {
+                  "trades": 167,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 9.36,
+                  "ret_pct": 4.4,
+                  "max_dd_pct": 4.13,
+                  "sharpe": 1.13,
+                  "pf": 1.2,
+                  "win_rate_pct": 44.9,
+                  "avg_hold_h": 54.3,
+                  "time_in_market_pct": 65.9,
+                  "fees_usdt": 8.36
+                },
+                "2024_H2": {
+                  "trades": 203,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 16.25,
+                  "ret_pct": 7.34,
+                  "max_dd_pct": 6.47,
+                  "sharpe": 1.32,
+                  "pf": 1.25,
+                  "win_rate_pct": 41.4,
+                  "avg_hold_h": 49.1,
+                  "time_in_market_pct": 69.8,
+                  "fees_usdt": 10.18
+                },
+                "2025_H1": {
+                  "trades": 144,
+                  "trades_per_day": 0.8,
+                  "net_profit_usdt": -4.24,
+                  "ret_pct": -1.78,
+                  "max_dd_pct": 6.58,
+                  "sharpe": -0.35,
+                  "pf": 0.91,
+                  "win_rate_pct": 38.2,
+                  "avg_hold_h": 44.0,
+                  "time_in_market_pct": 43.7,
+                  "fees_usdt": 7.18
+                },
+                "2025_H2": {
+                  "trades": 148,
+                  "trades_per_day": 0.81,
+                  "net_profit_usdt": 0.19,
+                  "ret_pct": 0.08,
+                  "max_dd_pct": 5.1,
+                  "sharpe": 0.06,
+                  "pf": 0.99,
+                  "win_rate_pct": 43.2,
+                  "avg_hold_h": 51.9,
+                  "time_in_market_pct": 49.9,
+                  "fees_usdt": 7.39
+                },
+                "2026_OOS": {
+                  "trades": 117,
+                  "trades_per_day": 0.35,
+                  "net_profit_usdt": 7.76,
+                  "ret_pct": 3.33,
+                  "max_dd_pct": 2.7,
+                  "sharpe": 0.73,
+                  "pf": 1.32,
+                  "win_rate_pct": 44.4,
+                  "avg_hold_h": 49.7,
+                  "time_in_market_pct": 22.2,
+                  "fees_usdt": 5.86
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -1.88,
+                  "ret_pct": -0.78,
+                  "max_dd_pct": 0.78,
+                  "sharpe": -9.96,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.24
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 44.6404,
+                "blocked_min_notional": 0,
+                "blocked_stop_notional": 0,
+                "skipped_tp_fills": 0,
+                "open_positions_end_count": 0,
+                "open_positions_end": [],
+                "ending_free_cash_usdt": 238.87,
+                "ending_equity_usdt": 238.87
+              }
+            },
+            "V2_b0_postdrop_quality_veto": {
+              "dev": {
+                "trades": 770,
+                "trades_per_day": 0.84,
+                "net_profit_usdt": 31.41,
+                "ret_pct": 15.71,
+                "max_dd_pct": 8.72,
+                "sharpe": 0.72,
+                "pf": 1.14,
+                "win_rate_pct": 43.0,
+                "avg_hold_h": 51.0,
+                "time_in_market_pct": 56.8,
+                "fees_usdt": 38.53
+              },
+              "oos_2026": {
+                "trades": 117,
+                "trades_per_day": 0.35,
+                "net_profit_usdt": 7.76,
+                "ret_pct": 3.35,
+                "max_dd_pct": 2.72,
+                "sharpe": 0.73,
+                "pf": 1.32,
+                "win_rate_pct": 44.4,
+                "avg_hold_h": 49.7,
+                "time_in_market_pct": 22.2,
+                "fees_usdt": 5.86
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -1.88,
+                "ret_pct": -0.79,
+                "max_dd_pct": 0.79,
+                "sharpe": -9.96,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.24
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 108,
+                  "trades_per_day": 0.59,
+                  "net_profit_usdt": 12.86,
+                  "ret_pct": 6.43,
+                  "max_dd_pct": 2.3,
+                  "sharpe": 1.9,
+                  "pf": 1.5,
+                  "win_rate_pct": 50.0,
+                  "avg_hold_h": 56.5,
+                  "time_in_market_pct": 54.4,
+                  "fees_usdt": 5.43
+                },
+                "2024_H1": {
+                  "trades": 167,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 9.36,
+                  "ret_pct": 4.4,
+                  "max_dd_pct": 4.13,
+                  "sharpe": 1.13,
+                  "pf": 1.2,
+                  "win_rate_pct": 44.9,
+                  "avg_hold_h": 54.3,
+                  "time_in_market_pct": 65.9,
+                  "fees_usdt": 8.36
+                },
+                "2024_H2": {
+                  "trades": 203,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 16.25,
+                  "ret_pct": 7.34,
+                  "max_dd_pct": 6.47,
+                  "sharpe": 1.32,
+                  "pf": 1.25,
+                  "win_rate_pct": 41.4,
+                  "avg_hold_h": 49.1,
+                  "time_in_market_pct": 69.8,
+                  "fees_usdt": 10.18
+                },
+                "2025_H1": {
+                  "trades": 144,
+                  "trades_per_day": 0.8,
+                  "net_profit_usdt": -5.82,
+                  "ret_pct": -2.45,
+                  "max_dd_pct": 7.23,
+                  "sharpe": -0.5,
+                  "pf": 0.88,
+                  "win_rate_pct": 37.5,
+                  "avg_hold_h": 44.5,
+                  "time_in_market_pct": 43.7,
+                  "fees_usdt": 7.17
+                },
+                "2025_H2": {
+                  "trades": 148,
+                  "trades_per_day": 0.81,
+                  "net_profit_usdt": 0.19,
+                  "ret_pct": 0.08,
+                  "max_dd_pct": 5.13,
+                  "sharpe": 0.06,
+                  "pf": 0.99,
+                  "win_rate_pct": 43.2,
+                  "avg_hold_h": 51.9,
+                  "time_in_market_pct": 49.9,
+                  "fees_usdt": 7.39
+                },
+                "2026_OOS": {
+                  "trades": 117,
+                  "trades_per_day": 0.35,
+                  "net_profit_usdt": 7.76,
+                  "ret_pct": 3.35,
+                  "max_dd_pct": 2.72,
+                  "sharpe": 0.73,
+                  "pf": 1.32,
+                  "win_rate_pct": 44.4,
+                  "avg_hold_h": 49.7,
+                  "time_in_market_pct": 22.2,
+                  "fees_usdt": 5.86
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -1.88,
+                  "ret_pct": -0.79,
+                  "max_dd_pct": 0.79,
+                  "sharpe": -9.96,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.24
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 44.6363,
+                "blocked_min_notional": 0,
+                "blocked_stop_notional": 0,
+                "skipped_tp_fills": 0,
+                "open_positions_end_count": 0,
+                "open_positions_end": [],
+                "ending_free_cash_usdt": 237.29,
+                "ending_equity_usdt": 237.29
+              }
+            },
+            "B1_baseline_confluence_4": {
+              "dev": {
+                "trades": 767,
+                "trades_per_day": 0.84,
+                "net_profit_usdt": 29.64,
+                "ret_pct": 14.82,
+                "max_dd_pct": 11.58,
+                "sharpe": 0.54,
+                "pf": 1.15,
+                "win_rate_pct": 43.5,
+                "avg_hold_h": 49.0,
+                "time_in_market_pct": 45.4,
+                "fees_usdt": 38.38
+              },
+              "oos_2026": {
+                "trades": 146,
+                "trades_per_day": 0.44,
+                "net_profit_usdt": 27.34,
+                "ret_pct": 11.9,
+                "max_dd_pct": 2.11,
+                "sharpe": 1.67,
+                "pf": 2.14,
+                "win_rate_pct": 51.4,
+                "avg_hold_h": 48.8,
+                "time_in_market_pct": 23.3,
+                "fees_usdt": 7.36
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -1.88,
+                "ret_pct": -0.73,
+                "max_dd_pct": 0.73,
+                "sharpe": -9.95,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.24
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 98,
+                  "trades_per_day": 0.54,
+                  "net_profit_usdt": -2.95,
+                  "ret_pct": -1.47,
+                  "max_dd_pct": 3.56,
+                  "sharpe": -0.54,
+                  "pf": 0.89,
+                  "win_rate_pct": 38.8,
+                  "avg_hold_h": 48.6,
+                  "time_in_market_pct": 42.8,
+                  "fees_usdt": 4.89
+                },
+                "2024_H1": {
+                  "trades": 134,
+                  "trades_per_day": 0.74,
+                  "net_profit_usdt": 8.81,
+                  "ret_pct": 4.47,
+                  "max_dd_pct": 4.42,
+                  "sharpe": 0.94,
+                  "pf": 1.27,
+                  "win_rate_pct": 46.3,
+                  "avg_hold_h": 55.4,
+                  "time_in_market_pct": 51.8,
+                  "fees_usdt": 6.71
+                },
+                "2024_H2": {
+                  "trades": 161,
+                  "trades_per_day": 0.88,
+                  "net_profit_usdt": -8.24,
+                  "ret_pct": -4.01,
+                  "max_dd_pct": 11.24,
+                  "sharpe": -0.7,
+                  "pf": 0.83,
+                  "win_rate_pct": 34.8,
+                  "avg_hold_h": 41.5,
+                  "time_in_market_pct": 44.1,
+                  "fees_usdt": 8.02
+                },
+                "2025_H1": {
+                  "trades": 166,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 13.35,
+                  "ret_pct": 6.77,
+                  "max_dd_pct": 6.31,
+                  "sharpe": 1.0,
+                  "pf": 1.32,
+                  "win_rate_pct": 45.8,
+                  "avg_hold_h": 50.7,
+                  "time_in_market_pct": 39.7,
+                  "fees_usdt": 8.32
+                },
+                "2025_H2": {
+                  "trades": 208,
+                  "trades_per_day": 1.14,
+                  "net_profit_usdt": 20.29,
+                  "ret_pct": 9.69,
+                  "max_dd_pct": 6.03,
+                  "sharpe": 1.31,
+                  "pf": 1.42,
+                  "win_rate_pct": 49.0,
+                  "avg_hold_h": 49.3,
+                  "time_in_market_pct": 48.6,
+                  "fees_usdt": 10.43
+                },
+                "2026_OOS": {
+                  "trades": 146,
+                  "trades_per_day": 0.44,
+                  "net_profit_usdt": 27.34,
+                  "ret_pct": 11.9,
+                  "max_dd_pct": 2.11,
+                  "sharpe": 1.67,
+                  "pf": 2.14,
+                  "win_rate_pct": 51.4,
+                  "avg_hold_h": 48.8,
+                  "time_in_market_pct": 23.3,
+                  "fees_usdt": 7.36
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -1.88,
+                  "ret_pct": -0.73,
+                  "max_dd_pct": 0.73,
+                  "sharpe": -9.95,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.24
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 45.9827,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 255.09
+              }
+            },
+            "V1_b1_postdrop_quality_veto": {
+              "dev": {
+                "trades": 755,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": 29.01,
+                "ret_pct": 14.51,
+                "max_dd_pct": 11.64,
+                "sharpe": 0.53,
+                "pf": 1.15,
+                "win_rate_pct": 43.4,
+                "avg_hold_h": 49.1,
+                "time_in_market_pct": 45.3,
+                "fees_usdt": 37.78
+              },
+              "oos_2026": {
+                "trades": 146,
+                "trades_per_day": 0.44,
+                "net_profit_usdt": 27.34,
+                "ret_pct": 11.94,
+                "max_dd_pct": 2.12,
+                "sharpe": 1.67,
+                "pf": 2.14,
+                "win_rate_pct": 51.4,
+                "avg_hold_h": 48.8,
+                "time_in_market_pct": 23.3,
+                "fees_usdt": 7.36
+              },
+              "crash_6d": {
+                "trades": 5,
+                "trades_per_day": 0.83,
+                "net_profit_usdt": -1.88,
+                "ret_pct": -0.73,
+                "max_dd_pct": 0.73,
+                "sharpe": -9.95,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 8.8,
+                "time_in_market_pct": 8.3,
+                "fees_usdt": 0.24
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 96,
+                  "trades_per_day": 0.52,
+                  "net_profit_usdt": -2.64,
+                  "ret_pct": -1.32,
+                  "max_dd_pct": 3.55,
+                  "sharpe": -0.5,
+                  "pf": 0.9,
+                  "win_rate_pct": 38.5,
+                  "avg_hold_h": 48.3,
+                  "time_in_market_pct": 42.8,
+                  "fees_usdt": 4.79
+                },
+                "2024_H1": {
+                  "trades": 132,
+                  "trades_per_day": 0.73,
+                  "net_profit_usdt": 9.48,
+                  "ret_pct": 4.8,
+                  "max_dd_pct": 4.41,
+                  "sharpe": 1.01,
+                  "pf": 1.3,
+                  "win_rate_pct": 47.0,
+                  "avg_hold_h": 56.1,
+                  "time_in_market_pct": 51.8,
+                  "fees_usdt": 6.61
+                },
+                "2024_H2": {
+                  "trades": 159,
+                  "trades_per_day": 0.87,
+                  "net_profit_usdt": -8.85,
+                  "ret_pct": -4.29,
+                  "max_dd_pct": 11.3,
+                  "sharpe": -0.76,
+                  "pf": 0.82,
+                  "win_rate_pct": 34.0,
+                  "avg_hold_h": 41.3,
+                  "time_in_market_pct": 43.9,
+                  "fees_usdt": 7.92
+                },
+                "2025_H1": {
+                  "trades": 165,
+                  "trades_per_day": 0.92,
+                  "net_profit_usdt": 13.74,
+                  "ret_pct": 6.95,
+                  "max_dd_pct": 6.1,
+                  "sharpe": 1.03,
+                  "pf": 1.34,
+                  "win_rate_pct": 46.1,
+                  "avg_hold_h": 50.9,
+                  "time_in_market_pct": 39.6,
+                  "fees_usdt": 8.27
+                },
+                "2025_H2": {
+                  "trades": 203,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 18.91,
+                  "ret_pct": 9.0,
+                  "max_dd_pct": 5.48,
+                  "sharpe": 1.26,
+                  "pf": 1.39,
+                  "win_rate_pct": 48.8,
+                  "avg_hold_h": 49.8,
+                  "time_in_market_pct": 48.5,
+                  "fees_usdt": 10.18
+                },
+                "2026_OOS": {
+                  "trades": 146,
+                  "trades_per_day": 0.44,
+                  "net_profit_usdt": 27.34,
+                  "ret_pct": 11.94,
+                  "max_dd_pct": 2.12,
+                  "sharpe": 1.67,
+                  "pf": 2.14,
+                  "win_rate_pct": 51.4,
+                  "avg_hold_h": 48.8,
+                  "time_in_market_pct": 23.3,
+                  "fees_usdt": 7.36
+                },
+                "2026_Crash_6d": {
+                  "trades": 5,
+                  "trades_per_day": 0.83,
+                  "net_profit_usdt": -1.88,
+                  "ret_pct": -0.73,
+                  "max_dd_pct": 0.73,
+                  "sharpe": -9.95,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 8.8,
+                  "time_in_market_pct": 8.3,
+                  "fees_usdt": 0.24
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 45.3817,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 254.46
+              }
+            },
+            "V3_b1_plus_vol_recovery_transition": {
+              "dev": {
+                "trades": 971,
+                "trades_per_day": 1.06,
+                "net_profit_usdt": 30.7,
+                "ret_pct": 15.35,
+                "max_dd_pct": 11.35,
+                "sharpe": 0.51,
+                "pf": 1.12,
+                "win_rate_pct": 43.0,
+                "avg_hold_h": 52.2,
+                "time_in_market_pct": 61.4,
+                "fees_usdt": 48.56
+              },
+              "oos_2026": {
+                "trades": 198,
+                "trades_per_day": 0.6,
+                "net_profit_usdt": 28.28,
+                "ret_pct": 12.24,
+                "max_dd_pct": 3.37,
+                "sharpe": 1.62,
+                "pf": 1.76,
+                "win_rate_pct": 49.5,
+                "avg_hold_h": 54.2,
+                "time_in_market_pct": 45.6,
+                "fees_usdt": 9.96
+              },
+              "crash_6d": {
+                "trades": 7,
+                "trades_per_day": 1.17,
+                "net_profit_usdt": -2.94,
+                "ret_pct": -1.13,
+                "max_dd_pct": 1.13,
+                "sharpe": -13.62,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 23.4,
+                "time_in_market_pct": 58.3,
+                "fees_usdt": 0.34
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 115,
+                  "trades_per_day": 0.63,
+                  "net_profit_usdt": 6.75,
+                  "ret_pct": 3.38,
+                  "max_dd_pct": 2.72,
+                  "sharpe": 1.05,
+                  "pf": 1.24,
+                  "win_rate_pct": 43.5,
+                  "avg_hold_h": 51.6,
+                  "time_in_market_pct": 51.4,
+                  "fees_usdt": 5.76
+                },
+                "2024_H1": {
+                  "trades": 195,
+                  "trades_per_day": 1.08,
+                  "net_profit_usdt": 0.34,
+                  "ret_pct": 0.16,
+                  "max_dd_pct": 7.4,
+                  "sharpe": 0.09,
+                  "pf": 1.01,
+                  "win_rate_pct": 41.0,
+                  "avg_hold_h": 57.2,
+                  "time_in_market_pct": 67.1,
+                  "fees_usdt": 9.74
+                },
+                "2024_H2": {
+                  "trades": 204,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": 2.32,
+                  "ret_pct": 1.12,
+                  "max_dd_pct": 11.16,
+                  "sharpe": 0.24,
+                  "pf": 1.05,
+                  "win_rate_pct": 40.7,
+                  "avg_hold_h": 49.3,
+                  "time_in_market_pct": 67.3,
+                  "fees_usdt": 10.19
+                },
+                "2025_H1": {
+                  "trades": 213,
+                  "trades_per_day": 1.18,
+                  "net_profit_usdt": 12.37,
+                  "ret_pct": 5.89,
+                  "max_dd_pct": 8.72,
+                  "sharpe": 0.83,
+                  "pf": 1.22,
+                  "win_rate_pct": 45.5,
+                  "avg_hold_h": 53.4,
+                  "time_in_market_pct": 61.0,
+                  "fees_usdt": 10.67
+                },
+                "2025_H2": {
+                  "trades": 244,
+                  "trades_per_day": 1.33,
+                  "net_profit_usdt": 9.43,
+                  "ret_pct": 4.26,
+                  "max_dd_pct": 6.72,
+                  "sharpe": 0.62,
+                  "pf": 1.13,
+                  "win_rate_pct": 44.3,
+                  "avg_hold_h": 49.8,
+                  "time_in_market_pct": 60.1,
+                  "fees_usdt": 12.2
+                },
+                "2026_OOS": {
+                  "trades": 198,
+                  "trades_per_day": 0.6,
+                  "net_profit_usdt": 28.28,
+                  "ret_pct": 12.24,
+                  "max_dd_pct": 3.37,
+                  "sharpe": 1.62,
+                  "pf": 1.76,
+                  "win_rate_pct": 49.5,
+                  "avg_hold_h": 54.2,
+                  "time_in_market_pct": 45.6,
+                  "fees_usdt": 9.96
+                },
+                "2026_Crash_6d": {
+                  "trades": 7,
+                  "trades_per_day": 1.17,
+                  "net_profit_usdt": -2.94,
+                  "ret_pct": -1.13,
+                  "max_dd_pct": 1.13,
+                  "sharpe": -13.62,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 23.4,
+                  "time_in_market_pct": 58.3,
+                  "fees_usdt": 0.34
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 58.867,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 256.56
+              }
+            },
+            "V4_b0_plus_vol_recovery_transition": {
+              "dev": {
+                "trades": 1006,
+                "trades_per_day": 1.1,
+                "net_profit_usdt": 34.1,
+                "ret_pct": 17.05,
+                "max_dd_pct": 13.09,
+                "sharpe": 0.64,
+                "pf": 1.11,
+                "win_rate_pct": 42.5,
+                "avg_hold_h": 53.2,
+                "time_in_market_pct": 67.8,
+                "fees_usdt": 50.32
+              },
+              "oos_2026": {
+                "trades": 169,
+                "trades_per_day": 0.51,
+                "net_profit_usdt": 8.47,
+                "ret_pct": 3.61,
+                "max_dd_pct": 3.5,
+                "sharpe": 0.7,
+                "pf": 1.23,
+                "win_rate_pct": 44.4,
+                "avg_hold_h": 55.2,
+                "time_in_market_pct": 43.6,
+                "fees_usdt": 8.46
+              },
+              "crash_6d": {
+                "trades": 7,
+                "trades_per_day": 1.17,
+                "net_profit_usdt": -2.94,
+                "ret_pct": -1.21,
+                "max_dd_pct": 1.21,
+                "sharpe": -13.62,
+                "pf": 0.0,
+                "win_rate_pct": 0.0,
+                "avg_hold_h": 23.4,
+                "time_in_market_pct": 58.3,
+                "fees_usdt": 0.34
+              },
+              "subwindows": {
+                "2023_H2": {
+                  "trades": 128,
+                  "trades_per_day": 0.7,
+                  "net_profit_usdt": 20.57,
+                  "ret_pct": 10.28,
+                  "max_dd_pct": 2.97,
+                  "sharpe": 2.5,
+                  "pf": 1.69,
+                  "win_rate_pct": 50.8,
+                  "avg_hold_h": 55.3,
+                  "time_in_market_pct": 61.1,
+                  "fees_usdt": 6.45
+                },
+                "2024_H1": {
+                  "trades": 227,
+                  "trades_per_day": 1.25,
+                  "net_profit_usdt": 6.67,
+                  "ret_pct": 3.02,
+                  "max_dd_pct": 5.52,
+                  "sharpe": 0.59,
+                  "pf": 1.1,
+                  "win_rate_pct": 42.7,
+                  "avg_hold_h": 55.7,
+                  "time_in_market_pct": 73.4,
+                  "fees_usdt": 11.35
+                },
+                "2024_H2": {
+                  "trades": 253,
+                  "trades_per_day": 1.38,
+                  "net_profit_usdt": 24.18,
+                  "ret_pct": 10.64,
+                  "max_dd_pct": 7.22,
+                  "sharpe": 1.59,
+                  "pf": 1.32,
+                  "win_rate_pct": 44.3,
+                  "avg_hold_h": 53.3,
+                  "time_in_market_pct": 79.7,
+                  "fees_usdt": 12.69
+                },
+                "2025_H1": {
+                  "trades": 199,
+                  "trades_per_day": 1.11,
+                  "net_profit_usdt": -2.84,
+                  "ret_pct": -1.13,
+                  "max_dd_pct": 8.53,
+                  "sharpe": -0.15,
+                  "pf": 0.95,
+                  "win_rate_pct": 40.7,
+                  "avg_hold_h": 49.0,
+                  "time_in_market_pct": 61.0,
+                  "fees_usdt": 9.93
+                },
+                "2025_H2": {
+                  "trades": 199,
+                  "trades_per_day": 1.09,
+                  "net_profit_usdt": -14.15,
+                  "ret_pct": -5.7,
+                  "max_dd_pct": 8.69,
+                  "sharpe": -1.3,
+                  "pf": 0.75,
+                  "win_rate_pct": 36.7,
+                  "avg_hold_h": 52.9,
+                  "time_in_market_pct": 63.5,
+                  "fees_usdt": 9.9
+                },
+                "2026_OOS": {
+                  "trades": 169,
+                  "trades_per_day": 0.51,
+                  "net_profit_usdt": 8.47,
+                  "ret_pct": 3.61,
+                  "max_dd_pct": 3.5,
+                  "sharpe": 0.7,
+                  "pf": 1.23,
+                  "win_rate_pct": 44.4,
+                  "avg_hold_h": 55.2,
+                  "time_in_market_pct": 43.6,
+                  "fees_usdt": 8.46
+                },
+                "2026_Crash_6d": {
+                  "trades": 7,
+                  "trades_per_day": 1.17,
+                  "net_profit_usdt": -2.94,
+                  "ret_pct": -1.21,
+                  "max_dd_pct": 1.21,
+                  "sharpe": -13.62,
+                  "pf": 0.0,
+                  "win_rate_pct": 0.0,
+                  "avg_hold_h": 23.4,
+                  "time_in_market_pct": 58.3,
+                  "fees_usdt": 0.34
+                }
+              },
+              "diag": {
+                "total_fees_usdt": 59.1218,
+                "blocked_stop_notional": 0,
+                "ending_equity_usdt": 240.15
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

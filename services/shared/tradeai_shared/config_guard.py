@@ -21,8 +21,31 @@ SENSITIVE_KEYS = frozenset(
         "ws_token",
         "api_key",
         "db_url",
+        "database_url",
+        "gemini_api_key",
+        "deepseek_api_key",
+        "openai_api_key",
+        "anthropic_api_key",
+        "openrouter_api_key",
+        "telegram_bot_token",
+        "bot_token",
+        "auth_session_secret",
+        "auth_password_hash",
     }
 )
+
+SENSITIVE_KEY_SUFFIXES = (
+    "_api_key",
+    "_secret",
+    "_token",
+    "_password",
+    "_passphrase",
+)
+
+
+def _is_sensitive_key(key: str) -> bool:
+    lowered = key.lower()
+    return lowered in SENSITIVE_KEYS or lowered.endswith(SENSITIVE_KEY_SUFFIXES)
 
 
 class ConfigGuardError(ValueError):
@@ -83,7 +106,7 @@ def redact_config(data: Any) -> Any:
     if isinstance(data, dict):
         result: dict[str, Any] = {}
         for k, v in data.items():
-            if k.lower() in SENSITIVE_KEYS:
+            if _is_sensitive_key(k):
                 result[k] = "***REDACTED***" if v else ""
             else:
                 result[k] = redact_config(v)
@@ -196,7 +219,7 @@ def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Проверка безопасности объединённой конфигурации tradeAI перед запуском."
+        description="Проверка безопасности объединённой конфигурации TradeAI перед запуском."
     )
     parser.add_argument(
         "--config",

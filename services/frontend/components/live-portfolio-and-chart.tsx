@@ -131,6 +131,7 @@ export function LivePortfolioAndChart({
   const [pulseMap, setPulseMap] = useState<Record<string, MarketPulseItem>>({})
   const [chartLoading, setChartLoading] = useState<boolean>(false)
   const [chartError, setChartError] = useState<string | null>(null)
+  const [pulseNeedsRetry, setPulseNeedsRetry] = useState<boolean>(false)
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true)
   const [refreshing, setRefreshing] = useState<boolean>(false)
 
@@ -141,6 +142,21 @@ export function LivePortfolioAndChart({
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null)
   const entryLineRef = useRef<IPriceLine | null>(null)
   const lastFittedKeyRef = useRef<string | null>(null)
+
+  const candlesAbortRef = useRef<AbortController | null>(null)
+  const candlesReqIdRef = useRef<number>(0)
+  const pulseAbortRef = useRef<AbortController | null>(null)
+  const pulseReqIdRef = useRef<number>(0)
+  const pulseTimeframeRef = useRef<Timeframe>(timeframe)
+  const pulsePopulatedRef = useRef<boolean>(false)
+  const candlesRetryCountRef = useRef<number>(0)
+  const pulseRetryCountRef = useRef<number>(0)
+
+  const hasChartDataForCurrent =
+    candlesData !== null &&
+    candlesData.pair === selectedPair &&
+    candlesData.timeframe === timeframe &&
+    candlesData.candles.length > 0
 
   const activePairs = useMemo(() => {
     const s = new Set<string>()
@@ -168,43 +184,119 @@ export function LivePortfolioAndChart({
 
   const loadCandles = useCallback(
     async (pair: string, tf: Timeframe, showSpinner: boolean) => {
-      if (showSpinner) setChartLoading(true)
+      candlesAbortRef.current?.abort()
+      const controller = new AbortController()
+      candlesAbortRef.current = controller
+      const reqId = ++candlesReqIdRef.current
+
+      if (showSpinner) {
+        setChartLoading(true)
+        setChartError(null)
+      }
       try {
         const qs = new URLSearchParams({ pair, timeframe: tf, limit: "120" })
         const res = await fetch(`${BASE_PATH}/market/candles?${qs.toString()}`, {
           cache: "no-store",
+          signal: controller.signal,
         })
+        if (reqId !== candlesReqIdRef.current) return
         if (!res.ok) {
           setChartError("Не удалось загрузить свечи Bybit")
           return
         }
         const data = (await res.json()) as MarketCandlesResponse
+        if (reqId !== candlesReqIdRef.current) return
+        if (data.candles.length === 0) {
+          setChartError("Bybit вернул пустой список свечей")
+          return
+        }
+        candlesRetryCountRef.current = 0
         setCandlesData(data)
         setChartError(null)
-      } catch {
-        setChartError("Ошибка сети при загрузке графика")
+      } catch (err) {
+        if (
+          controller.signal.aborted ||
+          (err instanceof DOMException && err.name === "AbortError")
+        ) {
+          return
+        }
+        if (reqId === candlesReqIdRef.current) {
+          setChartError("Ошибка сети при загрузке графика")
+        }
       } finally {
-        if (showSpinner) setChartLoading(false)
+        if (showSpinner && reqId === candlesReqIdRef.current) {
+          setChartLoading(false)
+        }
       }
     },
     [],
   )
 
   const loadPulse = useCallback(async (tf: Timeframe) => {
+    pulseAbortRef.current?.abort()
+    const controller = new AbortController()
+    pulseAbortRef.current = controller
+    const reqId = ++pulseReqIdRef.current
+
     try {
       const qs = new URLSearchParams({ timeframe: tf })
       const res = await fetch(`${BASE_PATH}/market/pulse?${qs.toString()}`, {
         cache: "no-store",
+        signal: controller.signal,
       })
-      if (!res.ok) return
-      const data = (await res.json()) as MarketPulseResponse
-      const next: Record<string, MarketPulseItem> = {}
-      for (const item of data.items) {
-        next[item.pair] = item
+      if (reqId !== pulseReqIdRef.current) return
+      if (!res.ok) {
+        if (pulseTimeframeRef.current !== tf || !pulsePopulatedRef.current) {
+          setPulseNeedsRetry(true)
+        }
+        return
       }
-      setPulseMap(next)
-    } catch {
-      // Сохраняем последнее валидное состояние
+      const data = (await res.json()) as MarketPulseResponse
+      if (reqId !== pulseReqIdRef.current) return
+
+      const isSameTf = pulseTimeframeRef.current === tf
+      pulseTimeframeRef.current = tf
+      setPulseMap((prev) => {
+        const next: Record<string, MarketPulseItem> = isSameTf ? { ...prev } : {}
+        for (const item of data.items) {
+          const existing = next[item.pair]
+          if (
+            isSameTf &&
+            existing &&
+            existing.change_pct !== null &&
+            item.change_pct === null
+          ) {
+            continue
+          }
+          next[item.pair] = item
+        }
+        return next
+      })
+
+      const hasAnyPct = data.items.some((it) => it.change_pct !== null)
+      if (hasAnyPct) {
+        pulsePopulatedRef.current = true
+        pulseRetryCountRef.current = 0
+        setPulseNeedsRetry(false)
+      } else {
+        if (!isSameTf) {
+          pulsePopulatedRef.current = false
+        }
+        setPulseNeedsRetry(true)
+      }
+    } catch (err) {
+      if (
+        controller.signal.aborted ||
+        (err instanceof DOMException && err.name === "AbortError")
+      ) {
+        return
+      }
+      if (
+        reqId === pulseReqIdRef.current &&
+        (pulseTimeframeRef.current !== tf || !pulsePopulatedRef.current)
+      ) {
+        setPulseNeedsRetry(true)
+      }
     }
   }, [])
 
@@ -220,13 +312,53 @@ export function LivePortfolioAndChart({
 
   // Загрузка свечей при смене пары или таймфрейма
   useEffect(() => {
-    void loadCandles(selectedPair, timeframe, true)
+    candlesRetryCountRef.current = 0
+    const timer = window.setTimeout(() => {
+      void loadCandles(selectedPair, timeframe, true)
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [selectedPair, timeframe, loadCandles])
 
   // Загрузка импульса всех пар при смене таймфрейма
   useEffect(() => {
-    void loadPulse(timeframe)
+    pulseRetryCountRef.current = 0
+    pulsePopulatedRef.current = false
+    const timer = window.setTimeout(() => {
+      setPulseNeedsRetry(false)
+      void loadPulse(timeframe)
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [timeframe, loadPulse])
+
+  // Быстрый авто-ретрай свечей при холодном старте / кратковременном сетевом сбое
+  useEffect(() => {
+    if (!chartError || hasChartDataForCurrent || chartLoading) return
+    if (candlesRetryCountRef.current >= 3) return
+    const timer = window.setTimeout(() => {
+      candlesRetryCountRef.current += 1
+      void loadCandles(selectedPair, timeframe, true)
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [chartError, hasChartDataForCurrent, chartLoading, selectedPair, timeframe, loadCandles])
+
+  // Быстрый авто-ретрай импульса монет, если ответ пришёл пустым или оборвался
+  useEffect(() => {
+    if (!pulseNeedsRetry || pulseRetryCountRef.current >= 3) return
+    const timer = window.setTimeout(() => {
+      pulseRetryCountRef.current += 1
+      setPulseNeedsRetry(false)
+      void loadPulse(timeframe)
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [pulseNeedsRetry, timeframe, loadPulse])
+
+  // Отмена активных запросов при размонтировании компонента
+  useEffect(() => {
+    return () => {
+      candlesAbortRef.current?.abort()
+      pulseAbortRef.current?.abort()
+    }
+  }, [])
 
   // Периодическое автообновление в реальном времени
   useEffect(() => {
@@ -410,7 +542,9 @@ export function LivePortfolioAndChart({
     const candleSeries = candleSeriesRef.current
     const volumeSeries = volumeSeriesRef.current
     const chart = chartApiRef.current
-    if (!candleSeries || !volumeSeries || !chart || !candlesData) return
+    if (!candleSeries || !volumeSeries || !chart || !candlesData || !candlesData.candles.length) {
+      return
+    }
 
     const viewKey = `${candlesData.pair}:${candlesData.timeframe}`
     const isSameView = lastFittedKeyRef.current === viewKey
@@ -453,7 +587,7 @@ export function LivePortfolioAndChart({
       chart.timeScale().fitContent()
       lastFittedKeyRef.current = viewKey
     }
-  }, [candlesData, activeTradeForSelected])
+  }, [candlesData, activeTradeForSelected, resolvedTheme])
 
   const totalBal = portfolio?.total_balance ?? 1000
   const freeBal = portfolio?.free_balance ?? 1000
@@ -720,13 +854,16 @@ export function LivePortfolioAndChart({
           <div className="flex items-center gap-2">
             <TrendingUp className="size-4 text-muted-foreground" />
             <h2 className="text-base font-semibold">График в реальном времени (Bybit Спот)</h2>
-            {candlesData?.last_price !== null && candlesData?.last_price !== undefined && (
-              <span className="ml-2 font-mono text-sm font-semibold tabular-nums">
-                {selectedPair}: {formatPrice(candlesData.last_price)}
-              </span>
-            )}
-            {candlesData?.change_24h_pct !== null &&
-              candlesData?.change_24h_pct !== undefined && (
+            {candlesData?.pair === selectedPair &&
+              candlesData.last_price !== null &&
+              candlesData.last_price !== undefined && (
+                <span className="ml-2 font-mono text-sm font-semibold tabular-nums">
+                  {selectedPair}: {formatPrice(candlesData.last_price)}
+                </span>
+              )}
+            {candlesData?.pair === selectedPair &&
+              candlesData.change_24h_pct !== null &&
+              candlesData.change_24h_pct !== undefined && (
                 <span
                   className={`font-mono text-xs font-medium tabular-nums ${
                     candlesData.change_24h_pct >= 0
@@ -807,12 +944,23 @@ export function LivePortfolioAndChart({
         </div>
 
         <div className="relative border bg-card">
-          {chartError ? (
-            <div className="flex h-[360px] items-center justify-center text-xs text-destructive">
+          <div ref={chartContainerRef} className="h-[360px] w-full" />
+          {chartError && !hasChartDataForCurrent && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-card/95 px-4 text-center text-xs text-destructive">
+              <span>{chartError}</span>
+              <button
+                type="button"
+                onClick={() => void loadCandles(selectedPair, timeframe, true)}
+                className="inline-flex w-28 items-center justify-center border bg-card px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
+              >
+                Повторить
+              </button>
+            </div>
+          )}
+          {chartError && hasChartDataForCurrent && (
+            <div className="pointer-events-none absolute left-3 top-3 z-10 border border-destructive/40 bg-card/95 px-2.5 py-1 text-[11px] text-destructive">
               {chartError}
             </div>
-          ) : (
-            <div ref={chartContainerRef} className="h-[360px] w-full" />
           )}
           <div
             ref={tooltipRef}

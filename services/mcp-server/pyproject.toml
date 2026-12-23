@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradeai-mcp"
+version = "0.1.0"
+description = "Model Context Protocol (MCP) server for TradeAI observability and safe dry-run interaction (stdlib-only Python 3.12)."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+tradeai-mcp = "tradeai_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tradeai_mcp*"]

@@ -18,6 +18,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./infra/postgres/migrations:/migrations:ro
     networks:
       - tradeai_net
     healthcheck:
@@ -40,6 +41,7 @@ services:
     environment:
       TRADEAI_ENV: ${TRADEAI_ENV:-dry_run}
       TZ: ${TZ:-UTC}
+      PYTHONPATH: /opt/tradeai_shared
       FREQTRADE__DB_URL: postgresql+psycopg://${FREQTRADE_DB_USER:-freqtrade_user}:${FREQTRADE_DB_PASSWORD:-change_me_freqtrade_db}@postgres:5432/${POSTGRES_DB:-tradeai}
       FREQTRADE__API_SERVER__USERNAME: ${FREQTRADE_API_USERNAME:-tradeai_internal_ro}
       FREQTRADE__API_SERVER__PASSWORD: ${FREQTRADE_API_PASSWORD:-change_me_freqtrade_api}
@@ -47,6 +49,7 @@ services:
     volumes:
       - ./configs/dry_run/freqtrade.config.json:/freqtrade/config/freqtrade.config.json:ro
       - ./services/freqtrade/user_data:/freqtrade/user_data
+      - ./services/shared/tradeai_shared:/opt/tradeai_shared/tradeai_shared:ro
       - research_artifacts:/artifacts
     networks:
       - tradeai_net
@@ -57,7 +60,7 @@ services:
       - --userdir
       - /freqtrade/user_data
       - --strategy
-      - DualRegimeBasketStrategy
+      - MultiSleeveDryRunStrategy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v1/ping || exit 1"]
       interval: 15s
@@ -70,16 +73,46 @@ services:
       context: .
       dockerfile: services/ai-worker/Dockerfile
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       TRADEAI_ENV: ${TRADEAI_ENV:-dry_run}
       TZ: ${TZ:-UTC}
+      PYTHONPATH: /app:/opt/tradeai_shared
       DATABASE_URL: postgresql+psycopg://${AI_WORKER_DB_USER:-ai_worker_user}:${AI_WORKER_DB_PASSWORD:-change_me_ai_worker_db}@postgres:5432/${POSTGRES_DB:-tradeai}
       ARTIFACTS_DIR: /artifacts
       AI_WORKER_HEARTBEAT_SECS: 15
+      FREQTRADE_CONFIG_PATH: /configs/dry_run/freqtrade.config.json
+      AI_SCANNER_INTERVAL_SECS: ${AI_SCANNER_INTERVAL_SECS:-600}
+      AI_SCANNER_TIMEFRAME: ${AI_SCANNER_TIMEFRAME:-4h}
+      AI_NEWS_INTERVAL_SECS: ${AI_NEWS_INTERVAL_SECS:-300}
+      AI_AUTO_ANALYZE_INTERVAL_SECS: ${AI_AUTO_ANALYZE_INTERVAL_SECS:-14400}
+      AI_DAILY_GLOBAL_MSK_HOUR: ${AI_DAILY_GLOBAL_MSK_HOUR:-9}
+      AI_DEFAULT_PROVIDER: ${AI_DEFAULT_PROVIDER:-gemini}
+      GEMINI_DAILY_GLOBAL_MODEL: ${GEMINI_DAILY_GLOBAL_MODEL:-gemini-4-hydrogen}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      AI_FALLBACK_PROVIDER: ${AI_FALLBACK_PROVIDER:-}
+      AI_DAILY_BUDGET_USD: ${AI_DAILY_BUDGET_USD:-1.0}
+      GEMINI_HTTPS_PROXY: http://gemini-proxy:7890
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-qwen2.5:3b}
+      AI_NEWS_ADVISORY_ENABLED: ${AI_NEWS_ADVISORY_ENABLED:-true}
+      AI_NEWS_ADVISORY_MODEL: ${AI_NEWS_ADVISORY_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
+      AI_NEWS_ADVISORY_TIMEOUT_SECS: ${AI_NEWS_ADVISORY_TIMEOUT_SECS:-240}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TELEGRAM_HTTPS_PROXY: http://gemini-proxy:7890
     volumes:
+      - ./configs:/configs:ro
+      - ./services/ai-worker/tradeai_ai_worker:/app/tradeai_ai_worker:ro
+      - ./services/shared/tradeai_shared:/opt/tradeai_shared/tradeai_shared:ro
       - ./services/freqtrade/user_data/data:/data:ro
       - research_artifacts:/artifacts
     networks:
@@ -96,12 +129,15 @@ services:
       context: .
       dockerfile: services/backend/Dockerfile
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       TRADEAI_ENV: ${TRADEAI_ENV:-dry_run}
       TZ: ${TZ:-UTC}
+      PYTHONPATH: /app:/opt/tradeai_shared
       DATABASE_URL: postgresql+psycopg://${BACKEND_DB_USER:-backend_user}:${BACKEND_DB_PASSWORD:-change_me_backend_db}@postgres:5432/${POSTGRES_DB:-tradeai}
       FREQTRADE_CONFIG_PATH: /configs/dry_run/freqtrade.config.json
       FREQTRADE_API_URL: http://freqtrade:8080
@@ -111,6 +147,21 @@ services:
       AUTH_USERNAME: ${AUTH_USERNAME:-diflector}
       AUTH_PASSWORD_HASH: ${AUTH_PASSWORD_HASH:-}
       AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:-}
+      AI_NEWS_INTERVAL_SECS: ${AI_NEWS_INTERVAL_SECS:-300}
+      AI_DEFAULT_PROVIDER: ${AI_DEFAULT_PROVIDER:-gemini}
+      GEMINI_DAILY_GLOBAL_MODEL: ${GEMINI_DAILY_GLOBAL_MODEL:-gemini-4-hydrogen}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      AI_FALLBACK_PROVIDER: ${AI_FALLBACK_PROVIDER:-}
+      AI_DAILY_BUDGET_USD: ${AI_DAILY_BUDGET_USD:-1.0}
+      GEMINI_HTTPS_PROXY: http://gemini-proxy:7890
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-qwen2.5:3b}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
     volumes:
       - ./configs:/configs:ro
       - ./services/backend/tradeai_backend:/app/tradeai_backend:ro
@@ -126,6 +177,32 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  risk-collector:
+    image: tradeai-backend
+    build:
+      context: .
+      dockerfile: services/backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      TRADEAI_ENV: ${TRADEAI_ENV:-dry_run}
+      TZ: ${TZ:-UTC}
+      PYTHONPATH: /app:/opt/tradeai_shared
+      DATABASE_URL: postgresql+psycopg://${BACKEND_DB_USER:-backend_user}:${BACKEND_DB_PASSWORD:-change_me_backend_db}@postgres:5432/${POSTGRES_DB:-tradeai}
+      FREQTRADE_CONFIG_PATH: /configs/dry_run/freqtrade.config.json
+      FREQTRADE_API_URL: http://freqtrade:8080
+      FREQTRADE_API_USERNAME: ${FREQTRADE_API_USERNAME:-tradeai_internal_ro}
+      FREQTRADE_API_PASSWORD: ${FREQTRADE_API_PASSWORD:-change_me_freqtrade_api}
+    volumes:
+      - ./configs:/configs:ro
+      - ./services/backend/tradeai_backend:/app/tradeai_backend:ro
+      - ./services/shared/tradeai_shared:/opt/tradeai_shared/tradeai_shared:ro
+    networks:
+      - tradeai_net
+    command: ["python", "-m", "tradeai_backend.risk_evidence_collector"]
 
   frontend:
     build:
@@ -155,6 +232,32 @@ services:
       timeout: 5s
       retries: 10
       start_period: 25s
+
+  gemini-proxy:
+    image: node:20-alpine
+    restart: unless-stopped
+    command:
+      - node
+      - -e
+      - |
+        const fs = require('fs');
+        const {spawn} = require('child_process');
+        const config = JSON.parse(fs.readFileSync('/run/xray-source.json', 'utf8'));
+        config.inbounds = [{tag: 'gemini', listen: '0.0.0.0', port: 7890, protocol: 'http'}];
+        config.routing = {rules: [{type: 'field', inboundTag: ['gemini'], outboundTag: 'fr-primary'}]};
+        config.log = {loglevel: 'warning'};
+        delete config.api;
+        delete config.stats;
+        fs.writeFileSync('/tmp/xray.json', JSON.stringify(config), {mode: 0o600});
+        const child = spawn('/opt/xray/xray', ['run', '-config', '/tmp/xray.json'], {stdio: 'inherit'});
+        for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
+        child.on('exit', code => process.exit(code || 0));
+        child.on('error', () => process.exit(1));
+    volumes:
+      - /opt/xray:/opt/xray:ro
+      - /etc/xray/config.json:/run/xray-source.json:ro
+    networks:
+      - tradeai_net
 
 networks:
   tradeai_net:

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tradeai-backend"
 version = "0.1.0"
-description = "Read-Only FastAPI сервис наблюдаемости tradeAI"
+description = "Read-Only FastAPI сервис наблюдаемости TradeAI"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115,<1.0",
